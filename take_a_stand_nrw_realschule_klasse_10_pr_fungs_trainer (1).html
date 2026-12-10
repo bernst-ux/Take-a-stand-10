@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take a Stand! – Mündliche Prüfung Englisch Klasse 10 (Realschule NRW)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome für Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- PDF.js & Mammoth.js für das Auslesen von PDF- und Word-Arbeitsblättern -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Benutzerdefinierte Scrollbars für ein modernes EdTech-Gefühl */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Pulsierendes Mikrofon bei Spracheingabe */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .recording-pulse {
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        /* Typografie & Chat-Formatierung */
+        .prose-chat p { margin-bottom: 0.5rem; }
+        .prose-chat p:last-child { margin-bottom: 0; }
+        .prose-chat ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.5rem; }
+        .prose-chat strong { font-weight: 600; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-navy-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-brand-500 text-white p-2 rounded-xl shadow-sm">
+                    <i class="fa-solid fa-comments text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Take a Stand!</h1>
+                        <span class="hidden sm:inline-block bg-brand-600/30 border border-brand-500/40 text-brand-100 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                            Klasse 10 • Realschule NRW
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden md:block">Mündliche Kommunikationsprüfung • KI-Prüfungstrainer</p>
+                </div>
+            </div>
+
+            <!-- Prüfer-Auswahl & Audio-Einstellungen -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- Neuer Button für eigene Arbeitsblätter / Materialien -->
+                <button onclick="openWorksheetModal()" class="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-file-arrow-up"></i>
+                    <span class="hidden sm:inline">Eigenes Arbeitsblatt</span>
+                    <span class="sm:hidden">Material</span>
+                </button>
+
+                <div class="hidden lg:flex items-center bg-navy-800 rounded-xl p-1 border border-slate-700">
+                    <button id="btnExaminerMiller" onclick="setExaminer('Ms. Miller')" class="px-3 py-1 rounded-lg text-xs font-medium transition bg-brand-600 text-white">
+                        Ms. Miller
+                    </button>
+                    <button id="btnExaminerTaylor" onclick="setExaminer('Mr. Taylor')" class="px-3 py-1 rounded-lg text-xs font-medium transition text-slate-300 hover:text-white">
+                        Mr. Taylor
+                    </button>
+                </div>
+
+                <!-- API-Key Einstellungen & Hilfe -->
+                <button id="btnApiKeySettings" onclick="openApiKeyModal()" title="Gemini API-Key für KI-Modus verwalten" class="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer">
+                    <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <i class="fa-solid fa-key text-slate-300"></i>
+                    <span class="hidden sm:inline">KI-Key</span>
+                </button>
+
+                <button onclick="openHelpModal()" title="Infos & NRW-Kriterien" class="p-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs transition cursor-pointer">
+                    <i class="fa-solid fa-circle-question text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Status-Banner für aktives eigenes Arbeitsblatt -->
+        <div id="activeWorksheetBanner" class="hidden bg-emerald-900/95 border-t border-emerald-700 text-emerald-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center space-x-2">
+                    <span class="bg-brand-500 text-white px-2 py-0.5 rounded-md font-bold uppercase tracking-wider text-[10px]">
+                        Aktives Arbeitsblatt
+                    </span>
+                    <span id="activeWorksheetTitle" class="font-semibold text-white">Mein Arbeitsblatt</span>
+                    <span class="hidden md:inline text-emerald-200">• KI-Prüfer nutzt deine Texte, Fragen &amp; Vokabeln</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="openWorksheetModal()" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-medium transition">
+                        <i class="fa-solid fa-pen-to-square mr-1"></i>Bearbeiten
+                    </button>
+                    <button onclick="clearCustomWorksheet()" class="px-2.5 py-1 rounded-lg bg-red-600/80 hover:bg-red-600 text-white font-medium transition">
+                        <i class="fa-solid fa-xmark mr-1"></i>Entfernen
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Themen-Auswahlleiste (Horizontal scrollbar auf Mobilgeräten) -->
+        <div class="bg-navy-800 border-t border-slate-700/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-2 overflow-x-auto pb-1 no-scrollbar flex-1" id="topicSelectorContainer">
+                    <!-- Themen-Buttons werden per JS generiert -->
+                </div>
+                <!-- Direkte Vor-/Zurück-Navigation in der oberen Themenleiste -->
+                <div class="flex items-center space-x-1.5 shrink-0 pl-2 border-l border-slate-700">
+                    <button type="button" onclick="selectPreviousTopic()" title="Vorheriges Thema" class="p-2 rounded-xl bg-navy-900/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs transition cursor-pointer">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button type="button" onclick="selectNextTopic()" title="Zum nächsten Prüfungsthema wechseln" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
+                        <span>Nächstes Thema</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hauptbereich: 2-Spalten-Layout auf Desktop, gestapelt auf Mobilgeräten -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LINKE SPALTE: Prüfungs-Simulator & KI-Chatbot (7 Spalten) -->
+        <section class="lg:col-span-7 flex flex-col space-y-4">
+
+            <!-- Modus-Tabs (Phase 1, Phase 2, Musterdialog) -->
+            <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-3 gap-1.5">
+                <button id="tabPart1" onclick="switchMode('part1')" class="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-navy-900 text-white shadow-sm">
+                    <i class="fa-regular fa-image"></i>
+                    <span>1. Bild & Frage</span>
+                </button>
+                <button id="tabPart2" onclick="switchMode('part2')" class="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                    <span>2. Streitgespräch</span>
+                </button>
+                <button id="tabModel" onclick="switchMode('model')" class="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <span>3. Musterdialog</span>
+                </button>
+            </div>
+
+            <!-- Prüfungs-Einstellungen: Niveau [B1/B2], Feedback-Sprache [Deutsch/Englisch] & Audio -->
+            <div class="bg-white px-4 py-2.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+                <!-- Niveau-Schalter [B1 / B2] -->
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-semibold text-slate-500">Niveau:</span>
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                        <button type="button" id="btnLevelB1" onclick="setExamLevel('B1')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-navy-900 text-white shadow-2xs cursor-pointer">
+                            B1
+                        </button>
+                        <button type="button" id="btnLevelB2" onclick="setExamLevel('B2')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                            B2
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feedback-Sprache [Deutsch / Englisch] -->
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-semibold text-slate-500">Feedback:</span>
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                        <button type="button" id="btnFeedbackDE" onclick="setFeedbackLanguage('Deutsch')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-brand-600 text-white shadow-2xs cursor-pointer">
+                            Deutsch
+                        </button>
+                        <button type="button" id="btnFeedbackEN" onclick="setFeedbackLanguage('Englisch')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                            Englisch
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vorlesen Toggle -->
+                <button type="button" onclick="toggleAutoTTS()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center space-x-1.5 transition cursor-pointer">
+                    <i id="ttsIcon" class="fa-solid fa-volume-high text-brand-600"></i>
+                    <span id="ttsLabel">Vorlesen: AN</span>
+                </button>
+            </div>
+
+            <!-- KARTENBEREICH FÜR PHASE 1 & 2: Bildimpuls & Diskussionsfrage -->
+            <div id="examPromptCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <!-- Header der Aufgabenkarte -->
+                <div class="bg-slate-100/80 px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center space-x-2">
+                        <span id="phaseBadge" class="bg-brand-100 text-brand-800 text-xs font-bold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+                            Part 1: Picture & Opinion
+                        </span>
+                        <h2 id="currentTopicTitle" class="font-bold text-slate-800 text-base">Food Industry</h2>
+                    </div>
+                    <button id="toggleSceneDetailsBtn" onclick="toggleSceneDetails()" class="text-xs font-medium text-navy-800 hover:text-brand-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-xs transition flex items-center space-x-1.5">
+                        <i class="fa-regular fa-eye"></i>
+                        <span id="sceneDetailsBtnText">Bilddetails einblenden</span>
+                    </button>
+                </div>
+
+                <!-- Inhalt: SVG-Illustration + Frage -->
+                <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <!-- SVG Bildszene / Eigenes Bild & PDF-Vorschau -->
+                    <div class="md:col-span-5 flex flex-col space-y-2">
+                        <div class="bg-slate-100 rounded-xl border border-slate-200 overflow-hidden shadow-inner flex items-center justify-center aspect-[4/3] relative group" id="topicIllustrationContainer">
+                            <!-- Dynamisches SVG oder hochgeladenes Prüfungsbild/PDF wird hier eingefügt -->
+                        </div>
+                        <!-- Direkte Bild-Steuerung (Bild/PDF wechseln & Zurücksetzen) -->
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <button type="button" onclick="triggerDirectImageUpload()" class="flex-1 py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-200 hover:border-brand-300 text-xs font-semibold transition flex items-center justify-center space-x-1.5 cursor-pointer">
+                                <i class="fa-solid fa-camera-rotate text-brand-600"></i>
+                                <span>Bild / PDF wechseln</span>
+                            </button>
+                            <button type="button" id="btnResetDirectImage" onclick="resetTopicCustomImage()" title="Zurück zur Standard-Grafik" class="hidden py-1.5 px-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold transition flex items-center space-x-1 cursor-pointer">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>Standardbild</span>
+                            </button>
+                            <input type="file" id="directTopicImageInput" class="hidden" accept="image/png,image/jpeg,image/webp,.pdf,application/pdf" onchange="handleDirectTopicImageSelect(event)">
+                        </div>
+                        <!-- Seitenauswahl falls mehrseitiges PDF als Bild geladen wurde -->
+                        <div id="directPdfPageControls" class="hidden bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 flex items-center justify-between text-xs">
+                            <span class="text-slate-600 font-medium"><i class="fa-solid fa-file-pdf text-red-600 mr-1"></i>PDF-Seite:</span>
+                            <div class="flex items-center space-x-1.5">
+                                <button type="button" onclick="changeRenderedPdfPage(-1)" class="px-2 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-50 font-bold text-slate-700">&lt;</button>
+                                <span id="directPdfPageIndicator" class="font-semibold text-slate-800">1 / 1</span>
+                                <button type="button" onclick="changeRenderedPdfPage(1)" class="px-2 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-50 font-bold text-slate-700">&gt;</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aufgabenstellung & Diskussionsfrage -->
+                    <div class="md:col-span-7 flex flex-col justify-between space-y-3">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1" id="taskInstructionLabel">
+                                Aufgabe (Prüfungsteil 1):
+                            </p>
+                            <p class="text-sm text-slate-600 leading-relaxed" id="taskInstructionText">
+                                Beschreibe das Bild ausführlich (Vordergrund, Hintergrund, Personen/Objekte, Stimmung) und beantworte anschließend die Diskussionsfrage.
+                            </p>
+                        </div>
+
+                        <div class="bg-amber-50/90 border border-amber-200/80 rounded-xl p-3.5">
+                            <div class="flex items-start space-x-2.5">
+                                <i class="fa-solid fa-circle-exclamation text-amber-600 mt-0.5"></i>
+                                <div>
+                                    <span class="text-xs font-bold uppercase text-amber-800 block mb-0.5">Discussion Question / Prompt:</span>
+                                    <p class="text-sm font-semibold text-slate-900" id="discussionQuestionText">
+                                        "Should cheap factory-farmed meat be banned or higher taxed to protect animals and the environment?"
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Optionale Bilddetails-Hilfe -->
+                        <div id="sceneDetailsBox" class="hidden bg-blue-50/80 border border-blue-200 rounded-xl p-3 text-xs text-slate-700 space-y-1">
+                            <p class="font-bold text-blue-900"><i class="fa-solid fa-magnifying-glass mr-1"></i> Was auf dem Bild zu sehen ist (Stichpunkte):</p>
+                            <p id="sceneDetailsContent" class="leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KARTENBEREICH FÜR MODUS 3: Musterdialog-Generator -->
+            <div id="modelDialogueCard" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="bg-purple-100 text-purple-800 text-xs font-bold px-2.5 py-1 rounded-lg uppercase">Musterdialog • Niveau B1 (ZP10)</span>
+                        <h3 class="text-lg font-bold text-slate-900 mt-1" id="modelDialogueTitle">Kontroverser Prüfungsdialog</h3>
+                        <p class="text-xs text-slate-500">Gute Prüfungs-Redemittel (<span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-medium">grün markiert</span>) kannst du direkt für deine eigene Prüfung übernehmen.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="readModelDialogueAloud()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-volume-high text-brand-600"></i>
+                            <span>Dialog anhören</span>
+                        </button>
+                        <button onclick="generateDynamicModelDialogue()" id="btnGenerateNewDialogue" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition flex items-center space-x-1.5 shadow-sm">
+                            <i class="fa-solid fa-wand-magic-sparkles text-brand-400"></i>
+                            <span>Neuen KI-Dialog generieren</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Container für den Musterdialog -->
+                <div id="modelDialogueContent" class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+                    <!-- Dialogzeilen werden per JS gerendert -->
+                </div>
+
+                <!-- Fußzeile im Musterdialog mit Wechsel zum nächsten Thema -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <span class="text-xs text-slate-500">Bereit für das nächste Prüfungsthema?</span>
+                    <button type="button" onclick="selectNextTopic()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
+                        <span>Nächstes Thema</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- INTERAKTIVER KI-PRÜFER-CHAT (Für Phase 1 & Phase 2) -->
+            <div id="chatContainerCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col flex-1 min-h-[430px] max-h-[600px]">
+                <!-- Chat Header -->
+                <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 rounded-t-2xl">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="relative">
+                            <div class="w-9 h-9 rounded-full bg-navy-900 text-white flex items-center justify-center font-bold text-sm shadow-xs" id="examinerAvatar">
+                                MM
+                            </div>
+                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-brand-500 border-2 border-white rounded-full"></span>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900" id="examinerNameDisplay">Ms. Miller (English Examiner)</h3>
+                            <p class="text-[11px] text-slate-500" id="examinerRoleSubtitle">Prüfungsgespräch • Niveau B1 (Klasse 10 Realschule)</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-1.5 sm:space-x-2">
+                        <!-- Sichtbarer Antwort-Zähler (0 / 5) -->
+                        <div id="turnCounterBadge" title="Nach 5 Antworten oder bei 'FEEDBACK' endet das Rollenspiel automatisch" class="px-2.5 py-1.5 rounded-xl bg-navy-900/5 border border-slate-300 text-navy-900 text-xs font-bold flex items-center space-x-1.5">
+                            <i class="fa-solid fa-list-check text-brand-600"></i>
+                            <span id="turnCounterText">Antwort 0 / 5</span>
+                        </div>
+                        <button onclick="requestExamFeedback()" id="btnFeedback" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition shadow-xs flex items-center space-x-1.5 cursor-pointer">
+                            <i class="fa-solid fa-award"></i>
+                            <span>FEEDBACK</span>
+                        </button>
+                        <button type="button" onclick="selectNextTopic()" title="Zum nächsten Thema wechseln" class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition shadow-xs flex items-center space-x-1.5 cursor-pointer">
+                            <span class="hidden sm:inline">Nächstes Thema</span>
+                            <span class="sm:hidden">Weiter</span>
+                            <i class="fa-solid fa-arrow-right text-brand-400"></i>
+                        </button>
+                        <button onclick="resetChat()" title="Gespräch neu starten" class="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs transition cursor-pointer">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Nachrichtenverlauf -->
+                <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/30">
+                    <!-- Nachrichten werden hier eingefügt -->
+                </div>
+
+                <!-- Schnellstart-Chips für Schüler (Satzanfänge einfügen) -->
+                <div class="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center space-x-1.5 overflow-x-auto no-scrollbar">
+                    <span class="text-[11px] font-semibold text-slate-400 shrink-0 mr-1">Satzstarter:</span>
+                    <button onclick="insertPhrase('In the picture, I can see...')" class="shrink-0 text-xs bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-200 px-2.5 py-1 rounded-lg transition">
+                        "In the picture, I can see..."
+                    </button>
+                    <button onclick="insertPhrase('In my opinion, ... because ...')" class="shrink-0 text-xs bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-200 px-2.5 py-1 rounded-lg transition">
+                        "In my opinion..."
+                    </button>
+                    <button onclick="insertPhrase('I see your point, however I think that...')" class="shrink-0 text-xs bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-200 px-2.5 py-1 rounded-lg transition">
+                        "I see your point, however..."
+                    </button>
+                    <button onclick="insertPhrase('On the one hand..., on the other hand...')" class="shrink-0 text-xs bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-200 px-2.5 py-1 rounded-lg transition">
+                        "On the one hand..."
+                    </button>
+                </div>
+
+                <!-- Eingabebereich (Text + Mikrofon) -->
+                <div class="p-3 bg-white border-t border-slate-200 rounded-b-2xl">
+                    <!-- Banner bei beendetem Rollenspiel (nach 5 Antworten oder FEEDBACK) -->
+                    <div id="roundCompletedBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center space-x-2 text-xs text-emerald-950">
+                            <i class="fa-solid fa-flag-checkered text-brand-600 text-sm"></i>
+                            <span><strong>Rollenspiel beendet!</strong> Du hast dein strukturiertes 3-Punkte-Feedback erhalten.</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button type="button" onclick="resetChat()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>Neue Runde starten</span>
+                            </button>
+                            <button type="button" onclick="selectNextTopic()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
+                                <span>Nächstes Thema</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="chatForm" onsubmit="handleUserSubmit(event)" class="flex items-end space-x-2">
+                        <button type="button" id="micButton" onclick="toggleSpeechRecognition()" title="Antwort einsprechen (Englisch)" class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0 flex items-center justify-center">
+                            <i id="micIcon" class="fa-solid fa-microphone text-base"></i>
+                        </button>
+                        <div class="flex-1 relative">
+                            <textarea id="userInput" rows="2" placeholder="Antworte hier auf Englisch (oder schreibe 'FEEDBACK' zum Beenden)..." class="w-full rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 px-3.5 py-2.5 text-sm resize-none outline-none transition" onkeydown="handleEnterKey(event)"></textarea>
+                        </div>
+                        <button type="submit" id="sendButton" class="p-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold transition shrink-0 flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                    <div id="speechStatus" class="hidden text-xs text-red-600 font-medium mt-1.5 flex items-center space-x-1.5">
+                        <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+                        <span>Zuhören aktiv (Englisch)... Sprich jetzt deutlich in dein Mikrofon.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RECHTE SPALTE: Wortschatz- & Redemittel-Hilfe (5 Spalten) -->
+        <aside class="lg:col-span-5 flex flex-col">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col h-full max-h-[880px] sticky top-28">
+                <!-- Sidebar Header -->
+                <div class="p-4 border-b border-slate-200 bg-slate-50/70 rounded-t-2xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-book-open text-brand-600"></i>
+                            <h2 class="font-bold text-slate-900 text-base">Vocabulary & Useful Phrases</h2>
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                            Klick = Einfügen
+                        </span>
+                    </div>
+
+                    <!-- 3 Tabs für Wortschatz-Kategorien -->
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
+                        <button id="vocabTabTopic" onclick="switchVocabTab('topic')" class="py-1.5 px-2 rounded-lg text-xs font-semibold transition bg-white text-navy-900 shadow-xs">
+                            Themenwortschatz
+                        </button>
+                        <button id="vocabTabPicture" onclick="switchVocabTab('picture')" class="py-1.5 px-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+                            Bildbeschreibung
+                        </button>
+                        <button id="vocabTabDialogue" onclick="switchVocabTab('dialogue')" class="py-1.5 px-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+                            Dialog & Meinung
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Suchfeld innerhalb der Wortschatzhilfe -->
+                <div class="px-4 py-2.5 border-b border-slate-100">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="vocabSearchInput" oninput="renderVocabContent()" placeholder="Nach Wörtern oder Redemitteln suchen..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <!-- Scrollbarer Inhalt der Wortschatz-Karten -->
+                <div id="vocabContentContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
+                    <!-- Dynamischer Wortschatz & Redemittel werden hier gerendert -->
+                </div>
+
+                <!-- Fußzeile mit Tipp -->
+                <div class="p-3 bg-brand-50/70 border-t border-brand-100 rounded-b-2xl text-xs text-brand-900 flex items-start space-x-2">
+                    <i class="fa-solid fa-lightbulb text-brand-600 mt-0.5"></i>
+                    <p><strong>Prüfungstipp NRW:</strong> Wenn dir ein englisches Wort nicht einfällt, umschreibe es (<em>paraphrasing</em>), z.B. <em>"It's a machine that..."</em> – wechsle nicht ins Deutsche!</p>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Hilfemodal (Prüfungsablauf & Kriterien NRW) -->
+    <div id="helpModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center space-x-2.5">
+                    <div class="bg-brand-100 text-brand-700 p-2 rounded-xl">
+                        <i class="fa-solid fa-graduation-cap text-lg"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Infos zur mündlichen Prüfung (Klasse 10 Realschule NRW)</h3>
+                </div>
+                <button onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                    <h4 class="font-bold text-navy-900">1. Prüfungsteil: Zusammenhängendes Sprechen (Monolog)</h4>
+                    <p>Du erhältst ein Bild und eine Leitfrage zum Thema <strong>"Take a stand"</strong>. Beschreibe zuerst strukturiert, was auf dem Bild zu sehen ist (Vordergrund, Hintergrund, Personen, Stimmung, Botschaft) und nimm dann begründet Stellung zur Frage.</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                    <h4 class="font-bold text-navy-900">2. Prüfungsteil: An Gesprächen teilnehmen (Kontroverser Dialog)</h4>
+                    <p>Im zweiten Teil führst du eine Diskussion (meist mit einem Prüfungspartner, hier mit dem KI-Prüfer). Wichtig: <strong>Höre aktiv zu</strong>, gehe auf die Argumente deines Gegenübers ein (<em>"I see your point, but..."</em>), stelle Rückfragen und versucht am Ende, ein Fazit oder einen Kompromiss zu finden.</p>
+                </div>
+
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 space-y-2">
+                    <h4 class="font-bold text-emerald-900">Bewertungskriterien in NRW:</h4>
+                    <ul class="list-disc pl-5 space-y-1 text-emerald-950">
+                        <li><strong>Kommunikative Leistung (Inhalt & Interaktion):</strong> Aufgabenbezug, Argumentationstiefe, Eingehen auf den Gesprächspartner, Gesprächsfluss.</li>
+                        <li><strong>Verfügbarkeit sprachlicher Mittel:</strong> Abwechslungsreicher Themenwortschatz, sichere Verwendung von Redemitteln (<em>Linking words, Opinion phrases</em>).</li>
+                        <li><strong>Korrektheit & Aussprache:</strong> Verständliche Aussprache und Intonation, grammatische Strukturen (<em>If-clauses, Modal verbs, Tenses</em>).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button onclick="closeHelpModal()" class="px-5 py-2.5 bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold rounded-xl transition">
+                    Alles klar, los geht's!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Eigenes Arbeitsblatt & Material hochladen / einfügen -->
+    <div id="worksheetModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 flex flex-col">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-2xl sticky top-0 z-10">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-brand-100 text-brand-700 p-2.5 rounded-xl">
+                        <i class="fa-solid fa-file-circle-plus text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Eigenes Arbeitsblatt &amp; Material einbinden</h3>
+                        <p class="text-xs text-slate-500">Lade PDFs, Word-Dateien (.docx), Texte oder Prüfungsbilder hoch – die KI übernimmt sie direkt in die Prüfung.</p>
+                    </div>
+                </div>
+                <button onclick="closeWorksheetModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-200/60 transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-5 text-sm">
+                <!-- Bereich A: Datei-Upload (Drag & Drop) -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                        1. Datei hochladen (PDF, Word .docx, Text .txt oder Screenshot/Bild)
+                    </label>
+                    <div id="worksheetDropzone" onclick="document.getElementById('worksheetFileInput').click()"
+                        class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/70 hover:bg-brand-50/30 rounded-2xl p-5 text-center cursor-pointer transition flex flex-col items-center justify-center space-y-2">
+                        <div class="w-11 h-11 rounded-full bg-white shadow-xs border border-slate-200 flex items-center justify-center text-brand-600 text-lg">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-slate-800">Datei hier ablegen oder <span class="text-brand-600 underline">durchsuchen</span></p>
+                            <p class="text-xs text-slate-500 mt-0.5">Unterstützt: .pdf, .docx, .txt, .md sowie Arbeitsblatt-Fotos (.png, .jpg, .webp)</p>
+                        </div>
+                        <input type="file" id="worksheetFileInput" class="hidden" accept=".pdf,.docx,.txt,.md,image/png,image/jpeg,image/webp" onchange="handleWorksheetFileSelect(event)">
+                    </div>
+                    <div id="uploadedFileStatus" class="hidden mt-2 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center justify-between">
+                        <span id="uploadedFileName" class="font-medium flex items-center space-x-2">
+                            <i class="fa-solid fa-file-check text-blue-600"></i>
+                            <span>Datei geladen</span>
+                        </span>
+                        <button type="button" onclick="resetUploadedFileOnly()" class="text-blue-700 hover:text-blue-950 font-semibold">Zurücksetzen</button>
+                    </div>
+                </div>
+
+                <!-- Bereich B: Text direkt einfügen / bearbeiten -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="worksheetRawText" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                            2. Arbeitsblatt-Text, Aufgabenstellung oder Vokabelliste (Copy &amp; Paste)
+                        </label>
+                        <span class="text-[11px] text-slate-400">Wird aus hochgeladenen Dateien automatisch befüllt</span>
+                    </div>
+                    <textarea id="worksheetRawText" rows="5" placeholder="Füge hier den Text deines Arbeitsblatts, Impulstexte, Diskussionsfragen oder eigene Vokabellisten ein..."
+                        class="w-full rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 p-3.5 text-xs sm:text-sm outline-none transition"></textarea>
+                </div>
+
+                <!-- Bereich C: Eigenes Prüfungsbild für Teil 1 hochladen -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+                                3. Eigenes Prüfungsbild oder PDF-Seite für „1. Bild &amp; Frage“ (Optional)
+                            </label>
+                            <p class="text-xs text-slate-500">Ersetzt die Standard-Grafik im Prüfungsfenster durch dein eigenes Bild, Foto oder die erste Seite einer PDF-Datei.</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button type="button" onclick="document.getElementById('customImageInput').click()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700 transition shadow-2xs">
+                                <i class="fa-regular fa-image mr-1.5 text-brand-600"></i>Bild / PDF wählen
+                            </button>
+                            <button type="button" id="btnRemoveCustomImage" onclick="removeCustomImagePreview()" class="hidden px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
+                                Entfernen
+                            </button>
+                        </div>
+                        <input type="file" id="customImageInput" class="hidden" accept="image/png,image/jpeg,image/webp,.pdf,application/pdf" onchange="handleCustomImageSelect(event)">
+                    </div>
+
+                    <!-- Bildvorschau -->
+                    <div id="customImagePreviewWrapper" class="hidden flex items-center space-x-3 bg-white p-2.5 rounded-xl border border-slate-200">
+                        <img id="customImagePreviewImg" src="" alt="Vorschau Prüfungsbild" class="w-24 h-18 object-cover rounded-lg border border-slate-200">
+                        <div class="text-xs text-slate-600">
+                            <p class="font-semibold text-slate-800">Eigenes Prüfungsbild bereit!</p>
+                            <p>Der KI-Prüfer kann dieses Bild sehen und deine Bildbeschreibung direkt bewerten.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
+                <button type="button" onclick="closeWorksheetModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                    Abbrechen
+                </button>
+                <button type="button" id="btnProcessWorksheet" onclick="processAndApplyWorksheet()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Material auswerten &amp; in Prüfung übernehmen</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Benachrichtigungs-Toast (statt alert()) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center space-x-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i class="fa-solid fa-circle-check text-brand-400"></i>
+        <span id="toastMessage">Phrase eingefügt!</span>
+    </div>
+
+    <!-- Modal: Gemini API-Key Einstellungen & Offline-Modus Info -->
+    <div id="apiKeyModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center space-x-2.5">
+                    <div class="bg-navy-900 text-brand-400 p-2 rounded-xl">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">KI-Modus &amp; Gemini API-Key</h3>
+                        <p class="text-xs text-slate-500">Optional – die App funktioniert auch ohne Key im Trainingsmodus.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+                <p>Ohne API-Key nutzt der Prüfer den integrierten <strong>Offline-/Trainingsmodus</strong> (mit 5-Runden-Ablauf, Nachfragen und automatischer 3-Punkte-Auswertung).</p>
+                <p>Mit einem kostenlosen <strong>Gemini API-Key</strong> (aus Google AI Studio) antwortet der KI-Prüfer völlig frei auf jeden Satz und analysiert Bilder individuell.</p>
+            </div>
+
+            <div>
+                <label for="apiKeyInputField" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Gemini API-Key (wird lokal im Browser gespeichert)
+                </label>
+                <input type="password" id="apiKeyInputField" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 px-3.5 py-2.5 text-sm outline-none">
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+                <button type="button" onclick="clearSavedApiKey()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
+                    Key löschen (Offline-Modus)
+                </button>
+                <div class="flex items-center space-x-2">
+                    <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        Schließen
+                    </button>
+                    <button type="button" onclick="saveApiKeyFromModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs">
+                        Speichern
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Optionaler fest hinterlegter Key für Lehrkräfte (wird automatisch genutzt, falls eingetragen)
+        const EMBEDDED_API_KEY = "";
+        const MAX_STUDENT_TURNS = 5;
+
+        // =========================================================================
+        // 1. DATENBASIS: ALLE 9 THEMEN ("TAKE A STAND" - KLASSE 10 REALSCHULE NRW)
+        // =========================================================================
+        const TOPICS_DATA = [
+            {
+                id: 'food_industry',
+                title: 'Food industry',
+                shortTitle: 'Food Industry',
+                icon: 'fa-burger',
+                question: 'Should factory farming and ultra-processed fast food be strictly regulated or higher taxed to protect our health and animals?',
+                examinerStancePart2: 'You argue IN FAVOUR of strict regulations and a higher tax on cheap meat and junk food (Pro). Challenge the student if they defend cheap prices or personal freedom of choice.',
+                sceneDetails: 'In the foreground on the left, a customer is holding a tray with a cheap burger, fries and a large soda in a bright fast-food restaurant. In the background on the right, a split visual shows crowded factory farming cages and industrial food production chimneys. The contrast highlights the hidden costs of cheap food.',
+                svgIllustration: `
+                    <svg viewBox="0 0 400 300" class="w-full h-full">
+                        <!-- Hintergrund links: Fast Food Restaurant -->
+                        <rect x="0" y="0" width="200" height="300" fill="#fef3c7"/>
+                        <rect x="20" y="30" width="160" height="45" rx="6" fill="#dc2626"/>
+                        <text x="100" y="58" font-family="sans-serif" font-size="16" font-weight="bold" fill="#fde047" text-anchor="middle">MEGA BURGER $1.99</text>
+                        <!-- Tablett & Burger -->
+                        <rect x="35" y="215" width="130" height="12" rx="4" fill="#475569"/>
+                        <!-- Burger -->
+                        <path d="M55,190 Q80,165 105,190 Z" fill="#d97706"/>
+                        <rect x="52" y="190" width="56" height="6" rx="2" fill="#22c55e"/>
+                        <rect x="53" y="196" width="54" height="8" rx="3" fill="#78350f"/>
+                        <rect x="55" y="204" width="50" height="8" rx="3" fill="#d97706"/>
+                        <!-- Soda Becher -->
+                        <polygon points="122,165 148,165 144,212 126,212" fill="#ef4444"/>
+                        <line x1="135" y1="165" x2="142" y2="142" stroke="#ffffff" stroke-width="4"/>
+                        <!-- Trennlinie -->
+                        <line x1="200" y1="0" x2="200" y2="300" stroke="#1e293b" stroke-width="4" stroke-dasharray="8,6"/>
+                        <!-- Hintergrund rechts: Massentierhaltung / Fabrik -->
+                        <rect x="200" y="0" width="200" height="300" fill="#cbd5e1"/>
+                        <rect x="220" y="110" width="160" height="130" fill="#64748b"/>
+                        <polygon points="210,110 300,65 390,110" fill="#334155"/>
+                        <!-- Schornsteine & Rauch -->
+                        <rect x="330" y="35" width="22" height="55" fill="#475569"/>
+                        <circle cx="345" cy="22" r="14" fill="#94a3b8" opacity="0.8"/>
+                        <circle cx="362" cy="14" r="18" fill="#94a3b8" opacity="0.6"/>
+                        <!-- Gitterstäbe / Käfige -->
+                        <rect x="235" y="135" width="130" height="85" fill="#1e293b"/>
+                        <line x1="255" y1="135" x2="255" y2="220" stroke="#94a3b8" stroke-width="3"/>
+                        <line x1="275" y1="135" x2="275" y2="220" stroke="#94a3b8" stroke-width="3"/>
+                        <line x1="295" y1="135" x2="295" y2="220" stroke="#94a3b8" stroke-width="3"/>
+                        <line x1="315" y1="135" x2="315" y2="220" stroke="#94a3b8" stroke-width="3"/>
+                        <line x1="335" y1="135" x2="335" y2="220" stroke="#94a3b8" stroke-width="3"/>
+                        <text x="300" y="268" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1e293b" text-anchor="middle">FACTORY FARMING</text>
+                    </svg>
+                `,
+                vocabulary: [
+                    { en: 'factory farming', de: 'Massentierhaltung', ex: 'Factory farming often causes unnecessary suffering for animals.' },
+                    { en: 'organic food', de: 'Bio-Lebensmittel', ex: 'Organic food is healthier, even though it is more expensive.' },
+                    { en: 'ultra-processed food', de: 'stark verarbeitete Lebensmittel', ex: 'Eating too much ultra-processed food can lead to obesity.' },
+                    { en: 'animal welfare', de: 'Tierwohl', ex: 'Consumers should pay more attention to animal welfare.' },
+                    { en: 'free-range', de: 'aus Freilandhaltung', ex: 'My family only buys free-range eggs.' },
+                    { en: 'additives / preservatives', de: 'Zusatzstoffe / Konservierungsmittel', ex: 'Fast food contains many artificial additives.' },
+                    { en: 'locally grown / regional', de: 'regional angebaut', ex: 'Buying locally grown vegetables reduces transport emissions.' },
+                    { en: 'to afford', de: 'sich leisten können', ex: 'Low-income families cannot always afford expensive organic meat.' }
+                ],
+                modelDialogue: [
+                    { speaker: 'Student A', text: 'Hi! Today we have to decide whether cheap factory-farmed meat and fast food should be higher taxed. <span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">To start with, I strongly believe that</span> higher taxes are necessary because factory farming is cruel to animals and harms the environment.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I see your point, however</span>, I think we also have to consider families who don\'t earn much money. <span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">If meat becomes too expensive</span>, poorer people won\'t be able to afford a proper meal.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">That\'s a valid argument, but</span> we don\'t need to eat meat every single day. <span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">What do you think about</span> making healthy vegetables and organic products cheaper instead?' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Actually, I completely agree with that idea.</span> If the government uses the tax money to lower prices for healthy food, everyone benefits.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">So, to sum up, we agree that</span> higher taxes on factory-farmed meat only make sense if healthy alternatives become more affordable.' }
+                ]
+            },
+            {
+                id: 'environment',
+                title: 'Environment',
+                shortTitle: 'Environment',
+                icon: 'fa-leaf',
+                question: 'Who is more responsible for protecting the environment: individual consumers or big companies and governments?',
+                examinerStancePart2: 'You argue that INDIVIDUAL CONSUMERS have the biggest power through their daily choices (buying less plastic, recycling). Challenge the student if they blame only big companies or politicians.',
+                sceneDetails: 'In the foreground, a beach is covered in plastic bottles, bags, and waste washed up by the sea. Two young volunteers with trash bags are picking up the rubbish. In the background, ocean waves and a cargo ship on the horizon can be seen under a partly cloudy sky.',
+                svgIllustration: `
+                    <svg viewBox="0 0 400 300" class="w-full h-full">
+                        <rect x="0" y="0" width="400" height="140" fill="#bae6fd"/>
+                        <rect x="0" y="140" width="400" height="60" fill="#0284c7"/>
+                        <polygon points="0,200 400,200 400,300 0,300" fill="#fde68a"/>
+                        <!-- Frachtschiff im Hintergrund -->
+                        <polygon points="270,135 340,135 330,148 280,148" fill="#334155"/>
+                        <rect x="285" y="122" width="18" height="13" fill="#dc2626"/>
+                        <rect x="305" y="125" width="20" height="10" fill="#eab308"/>
+                        <!-- Plastikmüll am Strand -->
+                        <rect x="55" y="235" width="26" height="12" rx="4" transform="rotate(-15 55 235)" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+                        <rect x="140" y="255" width="30" height="14" rx="5" transform="rotate(20 140 255)" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+                        <circle cx="290" cy="245" r="14" fill="#ef4444" opacity="0.85"/>
+                        <rect x="320" y="220" width="24" height="11" rx="3" transform="rotate(-25 320 220)" fill="#38bdf8"/>
+                        <!-- Freiwilliger Helfer mit Müllsack -->
+                        <circle cx="215" cy="175" r="14" fill="#fcd34d"/>
+                        <rect x="202" y="191" width="26" height="42" rx="6" fill="#10b981"/>
+                        <line x1="208" y1="233" x2="205" y2="265" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+                        <line x1="222" y1="233" x2="226" y2="265" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+                        <!-- Müllsack -->
+                        <ellipse cx="248" cy="245" rx="16" ry="20" fill="#1e293b"/>
+                        <line x1="228" y1="205" x2="245" y2="228" stroke="#fcd34d" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                `,
+                vocabulary: [
+                    { en: 'plastic pollution', de: 'Plastikverschmutzung', ex: 'Plastic pollution is a huge threat to marine wildlife.' },
+                    { en: 'single-use plastic', de: 'Einwegplastik', ex: 'The EU has already banned many single-use plastic items.' },
+                    { en: 'to recycle / recycling', de: 'wiederverwerten / Recycling', ex: 'Sorting our rubbish for recycling should be a daily habit.' },
+                    { en: 'sustainable', de: 'nachhaltig', ex: 'We need more sustainable packaging in supermarkets.' },
+                    { en: 'to conserve resources', de: 'Ressourcen schonen', ex: 'Turning off lights helps to conserve energy resources.' },
+                    { en: 'litter / waste', de: 'Müll / Abfall', ex: 'People should never leave their litter on the beach.' },
+                    { en: 'eco-friendly', de: 'umweltfreundlich', ex: 'Using a reusable water bottle is much more eco-friendly.' },
+                    { en: 'to hold someone responsible', de: 'jemanden zur Verantwortung ziehen', ex: 'Governments must hold polluting companies responsible.' }
+                ],
+                modelDialogue: [
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">If you ask me</span>, big companies and politicians are mostly responsible for protecting the environment. Individual consumers cannot stop plastic pollution on their own.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I partly agree with you, yet</span> I think consumers have a lot of power, too. <span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">For example</span>, if nobody buys products wrapped in unnecessary plastic, companies will have to change.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">You\'ve got a point there, but</span> in many supermarkets you don\'t even have a plastic-free choice. <span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Don\'t you think that</span> strict laws are much faster and more effective?' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Yes, laws are definitely important.</span> Still, everyone can do their part by recycling and avoiding littering.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Let\'s find a middle ground:</span> We need strict laws for companies, AND consumers must act responsibly in everyday life.' }
+                ]
+            },
+            {
+                id: 'ai',
+                title: 'Artificial Intelligence (AI)',
+                shortTitle: 'AI & School',
+                icon: 'fa-robot',
+                question: 'Should students be allowed to use Artificial Intelligence (like ChatGPT) for schoolwork and homework, or does it stop them from learning?',
+                examinerStancePart2: 'You argue AGAINST allowing AI in schools (Contra), claiming students become lazy, stop thinking critically, and cheat on homework. Challenge the student if they promote AI as a helpful tutor.',
+                sceneDetails: 'In a modern classroom or bedroom, a teenager is sitting at a desk with a laptop showing a glowing AI brain/robot icon on the screen. Textbooks and notebooks are lying closed on the side of the desk. The student looks thoughtful while the AI generates text automatically.',
+                svgIllustration: `
+                    <svg viewBox="0 0 400 300" class="w-full h-full">
+                        <rect x="0" y="0" width="400" height="300" fill="#eef2ff"/>
+                        <!-- Schreibtisch -->
+                        <rect x="0" y="220" width="400" height="80" fill="#cbd5e1"/>
+                        <!-- Geschlossene Bücher links -->
+                        <rect x="30" y="195" width="75" height="12" rx="2" fill="#ef4444"/>
+                        <rect x="35" y="207" width="75" height="13" rx="2" fill="#3b82f6"/>
+                        <!-- Laptop in der Mitte -->
+                        <rect x="130" y="105" width="150" height="105" rx="8" fill="#1e293b"/>
+                        <rect x="138" y="113" width="134" height="88" rx="4" fill="#0f172a"/>
+                        <polygon points="115,210 295,210 310,222 100,222" fill="#64748b"/>
+                        <!-- AI Symbol auf dem Bildschirm -->
+                        <circle cx="205" cy="150" r="22" fill="#10b981" opacity="0.25"/>
+                        <circle cx="205" cy="150" r="14" fill="#10b981"/>
+                        <text x="205" y="155" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">AI</text>
+                        <line x1="160" y1="182" x2="250" y2="182" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="175" y1="190" x2="235" y2="190" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- Sprechblase / Gedankenblitz -->
+                        <rect x="295" y="55" width="85" height="42" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="2"/>
+                        <text x="337" y="80" font-family="sans-serif" font-size="11" font-weight="bold" fill="#4338ca" text-anchor="middle">Help or Cheat?</text>
+                    </svg>
+                `,
+                vocabulary: [
+                    { en: 'Artificial Intelligence (AI)', de: 'Künstliche Intelligenz (KI)', ex: 'Artificial Intelligence is changing the way we learn and work.' },
+                    { en: 'to cheat / plagiarism', de: 'schummeln / Plagiat', ex: 'Copying an essay directly from an AI tool is a form of cheating.' },
+                    { en: 'critical thinking', de: 'kritisches Denken', ex: 'Students still need to develop their own critical thinking skills.' },
+                    { en: 'reliable / trustworthy', de: 'zuverlässig / vertrauenswürdig', ex: 'Information generated by AI is not always 100% reliable.' },
+                    { en: 'personal tutor', de: 'persönlicher Nachhilfelehrer', ex: 'AI can act as a helpful personal tutor explaining difficult grammar.' },
+                    { en: 'efficiency / time-saving', de: 'Effizienz / zeitsparend', ex: 'Using AI for brainstorming is very time-saving.' },
+                    { en: 'data privacy', de: 'Datenschutz', ex: 'We must be careful about data privacy when using online AI tools.' },
+                    { en: 'future job market', de: 'zukünftiger Arbeitsmarkt', ex: 'Knowing how to use AI will be essential on the future job market.' }
+                ],
+                modelDialogue: [
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">In my opinion</span>, schools should teach students how to use AI responsibly instead of banning it. It is a great tool for explaining difficult topics.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I understand what you mean, but</span> if students use AI for every homework assignment, they won\'t learn how to write texts themselves.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">That\'s true if they just copy and paste. However</span>, if you use AI to check your grammar or get feedback, it actually helps you improve.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">How can teachers make sure</span> that students don\'t cheat during exams or graded essays?' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I suggest that</span> exams should still be written without AI at school, while AI is allowed for practicing at home.' }
+                ]
+            },
+            {
+                id: 'fast_fashion',
+                title: 'Fast fashion',
+                shortTitle: 'Fast Fashion',
+                icon: 'fa-shirt',
+                question: 'Should teenagers stop buying fast fashion and switch to second-hand or fair-trade clothes, even if they are less trendy or more expensive?',
+                examinerStancePart2: 'You argue IN FAVOUR of buying fast fashion (Pro), saying teenagers have limited pocket money and want to express themselves with new trends. Challenge the student if they criticize working conditions or waste.',
+                sceneDetails: 'In the foreground, a teenager is holding several full shopping bags with bright "SALE -70%" tags in front of a clothing store. Behind the person, there is a huge pile of discarded, wrinkled clothes next to a rubbish bin, symbolizing textile waste.',
+                svgIllustration: `
+                    <svg viewBox="0 0 400 300" class="w-full h-full">
+                        <rect x="0" y="0" width="400" height="300" fill="#fce7f3"/>
+                        <!-- Kleiderberg im Hintergrund rechts -->
+                        <path d="M210,250 Q260,110 330,150 Q380,170 395,250 Z" fill="#9d174d"/>
+                        <path d="M235,250 Q285,140 345,180 Q375,205 385,250 Z" fill="#be185d"/>
+                        <path d="M255,250 Q300,175 350,210 L365,250 Z" fill="#f43f5e"/>
+                        <text x="305" y="115" font-family="sans-serif" font-size="12" font-weight="bold" fill="#881337" text-anchor="middle">TEXTILE WASTE</text>
+                        <!-- Einkaufstüten vorne links -->
+                        <rect x="45" y="135" width="65" height="95" rx="4" fill="#f59e0b"/>
+                        <path d="M62,135 Q77,110 92,135" fill="none" stroke="#78350f" stroke-width="4"/>
+                        <text x="77" y="185" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">-70%</text>
+
+                        <rect x="120" y="150" width="60" height="85" rx="4" fill="#ec4899"/>
+                        <path d="M135,150 Q150,128 165,150" fill="none" stroke="#831843" stroke-width="4"/>
+                        <text x="150" y="195" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">TREND</text>
+                        <!-- Boden -->
+                        <rect x="0" y="250" width="400" height="50" fill="#fbcfe8"/>
+                    </svg>
+                `,
+                vocabulary: [
+                    { en: 'fast fashion', de: 'Billigmode / Wegwerfmode', ex: 'Fast fashion brands produce new collections every single week.' },
+                    { en: 'working conditions', de: 'Arbeitsbedingungen', ex: 'Many textile workers suffer from terrible working conditions.' },
+                    { en: 'fair wages', de: 'faire Löhne', ex: 'Workers in developing countries deserve fair wages.' },
+                    { en: 'second-hand / thrift shopping', de: 'Gebrauchtware / Second-Hand-Shopping', ex: 'Thrift shopping is a great way to find unique clothes cheaply.' },
+                    { en: 'textile waste', de: 'Textilmüll', ex: 'Tons of unworn clothes end up as textile waste every year.' },
+                    { en: 'sweatshops', de: 'Ausbeuterbetriebe', ex: 'Cheap T-shirts are often produced in overcrowded sweatshops.' },
+                    { en: 'quality over quantity', de: 'Qualität statt Quantität', ex: 'We should buy fewer clothes and focus on quality over quantity.' },
+                    { en: 'pocket money', de: 'Taschengeld', ex: 'Teenagers often rely on their pocket money when buying clothes.' }
+                ],
+                modelDialogue: [
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Personally, I think</span> teenagers should boycott fast fashion because the workers in Asia are paid almost nothing and the environment suffers.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I see where you\'re coming from, but</span> fair-trade clothes often cost 50 euros for a single T-shirt. Most teenagers simply don\'t have enough pocket money for that.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">That\'s a good point, yet</span> you don\'t have to buy expensive brands. <span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Have you ever thought about</span> buying second-hand clothes online or in thrift stores?' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Actually, that\'s a great alternative.</span> Second-hand clothes are cheap, stylish, and don\'t create new waste.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Exactly! So we both agree that</span> buying second-hand and keeping clothes longer is the best solution for teenagers.' }
+                ]
+            },
+            {
+                id: 'climate_change',
+                title: 'Climate change',
+                shortTitle: 'Climate Change',
+                icon: 'fa-earth-americas',
+                question: 'Are youth protests like "Fridays for Future" an effective way to fight climate change, or should young people focus on other actions?',
+                examinerStancePart2: 'You argue that youth protests and school strikes are NOT effective enough (Contra) and that students should stay in school and become scientists or engineers instead. Challenge the student if they defend protests.',
+                sceneDetails: 'In the foreground, a group of young demonstrators is holding protest signs with slogans like "PLANET B?" and "ACT NOW!". In the background, the Earth is split into a green, healthy side on the left and a dry, burning landscape with melting ice on the right.',
+                svgIllustration: `
+                    <svg viewBox="0 0 400 300" class="w-full h-full">
+                        <rect x="0" y="0" width="400" height="300" fill="#f0f9ff"/>
+                        <!-- Geteilte Weltkugel oben -->
+                        <circle cx="200" cy="105" r="68" fill="#22c55e"/>
+                        <path d="M200,37 A68,68 0 0,1 200,173 Z" fill="#ef4444"/>
+                        <circle cx="175" cy="95" r="18" fill="#0284c7"/>
+                        <polygon points="215,75 245,105 215,135" fill="#f97316"/>
+                        <!-- Demonstranten & Schilder unten -->
+                        <rect x="55" y="170" width="110" height="55" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+                        <line x1="110" y1="225" x2="110" y2="290" stroke="#78350f" stroke-width="6"/>
+                        <text x="110" y="195" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1e293b" text-anchor="middle">NO PLANET B</text>
+                        <text x="110" y="213" font-family="sans-serif" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">ACT NOW!</text>
+
+                        <rect x="235" y="180" width="115" height="50" rx="4" fill="#fef08a" stroke="#1e293b" stroke-width="3"/>
+                        <line x1="292" y1="230" x2="292" y2="290" stroke="#78350f" stroke-width="6"/>
+                        <text x="292" y="210" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">SAVE OUR FUTURE</text>
+                    </svg>
+                `,
+                vocabulary: [
+                    { en: 'global warming', de: 'globale Erwärmung', ex: 'Global warming leads to more extreme weather events.' },
+                    { en: 'carbon footprint', de: 'CO2-Fußabdruck', ex: 'Flying less is one of the best ways to reduce your carbon footprint.' },
+                    { en: 'renewable energy', de: 'erneuerbare Energien', ex: 'Countries must invest more in wind and solar renewable energy.' },
+                    { en: 'greenhouse gases', de: 'Treibhausgase', ex: 'Cars and factories release huge amounts of greenhouse gases.' },
+                    { en: 'to raise awareness', de: 'Bewusstsein schaffen', ex: 'Climate protests have raised awareness all around the world.' },
+                    { en: 'fossil fuels', de: 'fossile Brennstoffe', ex: 'We need to stop burning fossil fuels like coal and oil.' },
+                    { en: 'extreme weather events', de: 'Extremwetterereignisse', ex: 'Floods and heatwaves are becoming more frequent.' },
+                    { en: 'to put pressure on politicians', de: 'Druck auf Politiker ausüben', ex: 'Demonstrations put pressure on politicians to pass new laws.' }
+                ],
+                modelDialogue: [
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I strongly believe that</span> youth protests like Fridays for Future are very important because young people will suffer most from climate change in the future.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I respect their motivation, however</span>, skipping school doesn\'t directly reduce carbon emissions. Wouldn\'t it be better to protest after school?' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Well, the reason they strike during school hours is</span> to get media attention. Without strikes, politicians might ignore them.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">That makes sense, still</span> protests alone aren\'t enough. We also need technical solutions and renewable energy.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I couldn\'t agree more.</span> Protests create political pressure, while science provides the solutions.' }
+                ]
+            },
+            {
+                id: 'social_media',
+                title: 'Social media',
+                shortTitle: 'Social Media',
+                icon: 'fa-mobile-screen-button',
+                question: 'Should social media platforms like TikTok and Instagram be banned for teenagers under 16 to protect their mental health?',
+                examinerStancePart2: 'You argue IN FAVOUR of a strict ban under 16 (Pro), mentioning cyberbullying, addiction, and fake beauty standards. Challenge the student if they say social media is harmless or good for staying in touch.',
+                sceneDetails: 'In the center, a teenager is sitting alone on a bed in a dark room, illuminated only by the bright glow of a smartphone screen. Floating around the phone are red notification icons, "likes", hearts, and a sad/stressed facial expression, showing the pressure of constant comparison.',
+                svgIllustration: `
+                    <svg viewBox="0 0 400 300" class="w-full h-full">
+                        <rect x="0" y="0" width="400" height="300" fill="#1e1b4b"/>
+                        <!-- Smartphone in der Mitte -->
+                        <rect x="145" y="55" width="110" height="190" rx="16" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+                        <rect x="153" y="70" width="94" height="155" rx="6" fill="#38bdf8"/>
+                        <!-- Profil / Likes auf dem Display -->
+                        <circle cx="200" cy="115" r="22" fill="#ffffff"/>
+                        <circle cx="200" cy="110" r="8" fill="#64748b"/>
+                        <path d="M185,130 Q200,118 215,130" fill="#64748b"/>
+                        <rect x="168" y="150" width="64" height="10" rx="4" fill="#ffffff"/>
+                        <rect x="178" y="168" width="44" height="8" rx="4" fill="#e0f2fe"/>
+                        <!-- Benachrichtigungs-Bubbles -->
+                        <rect x="60" y="75" width="65" height="32" rx="12" fill="#ef4444"/>
+                        <text x="92" y="95" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">♥ 99+</text>
+
+                        <rect x="275" y="110" width="75" height="32" rx="12" fill="#f59e0b"/>
+                        <text x="312" y="130" font-family="sans-serif" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">12:45 AM</text>
+
+                        <rect x="55" y="175" width="75" height="32" rx="12" fill="#ec4899"/>
+                        <text x="92" y="195" font-family="sans-serif" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">COMPARE!</text>
+                    </svg>
+                `,
+                vocabulary: [
+                    { en: 'cyberbullying', de: 'Cybermobbing', ex: 'Cyberbullying can have serious consequences for young people.' },
+                    { en: 'addictive / screen time', de: 'süchtig machend / Bildschirmzeit', ex: 'Short videos on TikTok are extremely addictive and increase screen time.' },
+                    { en: 'mental health', de: 'psychische Gesundheit', ex: 'Constant comparison with influencers can harm teenagers\' mental health.' },
+                    { en: 'unrealistic beauty standards', de: 'unrealistische Schönheitsideale', ex: 'Filters on Instagram create unrealistic beauty standards.' },
+                    { en: 'to stay in touch with friends', de: 'mit Freunden in Kontakt bleiben', ex: 'Social media makes it easy to stay in touch with friends.' },
+                    { en: 'fake news / misinformation', de: 'Falschnachrichten', ex: 'Teenagers need to learn how to spot fake news online.' },
+                    { en: 'age verification', de: 'Altersüberprüfung', ex: 'A ban is useless without strict age verification.' },
+                    { en: 'self-esteem', de: 'Selbstwertgefühl', ex: 'Chasing likes can negatively affect a person\'s self-esteem.' }
+                ],
+                modelDialogue: [
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">To be honest, I\'m against</span> a complete ban of social media for teenagers under 16. Most young people use it to stay in touch with friends and find creative inspiration.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I see your point, however</span>, studies show that social media causes stress, sleep problems, and cyberbullying among younger teens.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">That\'s a serious problem, I admit. But</span> if we ban it completely, teenagers will just lie about their age and use it secretly.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">So what would you suggest instead</span> of an age limit?' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I think it would be better to</span> teach media literacy at school and set daily time limits on phones.' }
+                ]
+            },
+            {
+                id: 'vegetarian_canteen',
+                title: 'Vegetarian meals at school canteens',
+                shortTitle: 'Veggie Canteen',
+                icon: 'fa-carrot',
+                question: 'Should school canteens offer only vegetarian and vegan meals (100% meat-free), or should students still be able to choose meat dishes?',
+                examinerStancePart2: 'You argue IN FAVOUR of a 100% vegetarian school canteen (Pro), highlighting climate protection, animal welfare, and health. Challenge the student if they say students should have free choice.',
+                sceneDetails: 'In a bright school cafeteria, students are standing in line at the food counter. A large menu board above the counter reads "GREEN CANTEEN - 100% VEGGIE TODAY" with colourful bowls of salad, pasta, and vegetables. One student looks happy with a veggie bowl, while another looks disappointed because there is no meat.',
+                svgIllustration: `
+                    <svg viewBox="0 0 400 300" class="w-full h-full">
+                        <rect x="0" y="0" width="400" height="300" fill="#ecfdf5"/>
+                        <!-- Menütafel oben -->
+                        <rect x="70" y="25" width="260" height="65" rx="8" fill="#065f46" stroke="#047857" stroke-width="4"/>
+                        <text x="200" y="53" font-family="sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">SCHOOL CANTEEN MENU</text>
+                        <text x="200" y="75" font-family="sans-serif" font-size="13" font-weight="bold" fill="#6ee7b7" text-anchor="middle">100% VEGETARIAN &amp; VEGAN</text>
+                        <!-- Essensausgabe / Theke -->
+                        <rect x="20" y="185" width="360" height="95" rx="6" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+                        <!-- Schüssel 1 (Salat/Gemüse) -->
+                        <path d="M75,185 A40,30 0 0,0 155,185 Z" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+                        <circle cx="100" cy="178" r="10" fill="#22c55e"/>
+                        <circle cx="120" cy="176" r="9" fill="#ef4444"/>
+                        <circle cx="135" cy="180" r="8" fill="#f59e0b"/>
+                        <!-- Schüssel 2 (Pasta/Veggie) -->
+                        <path d="M235,185 A40,30 0 0,0 315,185 Z" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+                        <ellipse cx="275" cy="180" rx="28" ry="8" fill="#fbbf24"/>
+                        <circle cx="275" cy="176" r="6" fill="#16a34a"/>
+                    </svg>
+                `,
+                vocabulary: [
+                    { en: 'vegetarian / vegan diet', de: 'vegetarische / vegane Ernährung', ex: 'A balanced vegetarian diet provides plenty of vitamins and proteins.' },
+                    { en: 'freedom of choice', de: 'Wahlfreiheit', ex: 'Many students feel that a meat ban takes away their freedom of choice.' },
+                    { en: 'nutritious / balanced meal', de: 'nahrhafte / ausgewogene Mahlzeit', ex: 'School canteens must serve nutritious meals to help students concentrate.' },
+                    { en: 'to reduce meat consumption', de: 'den Fleischkonsum reduzieren', ex: 'Reducing meat consumption is an easy way to protect the climate.' },
+                    { en: 'to force someone to do sth.', de: 'jemanden zu etwas zwingen', ex: 'You shouldn\'t force everyone to become vegetarian.' },
+                    { en: 'Veggie Day', de: 'vegetarischer Tag', ex: 'Introducing two Veggie Days per week could be a fair compromise.' },
+                    { en: 'plant-based alternatives', de: 'pflanzliche Alternativen', ex: 'Modern plant-based alternatives taste almost like real meat.' },
+                    { en: 'canteen / cafeteria', de: 'Mensa / Schulkantine', ex: 'Our school canteen offers fresh salads every day.' }
+                ],
+                modelDialogue: [
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">In my view</span>, making school canteens 100% vegetarian is a brilliant idea. It saves water, reduces CO2, and shows students how delicious vegetarian food can be.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I understand why you say that, however</span>, I believe students should have the freedom to choose what they eat. Not everyone likes vegetarian food.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">That\'s true, nobody likes being forced. On the other hand</span>, students can still eat meat at home in the evening.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Why don\'t we compromise?</span> Instead of banning meat completely, the canteen could offer one tasty vegetarian dish every day and meat only once a week.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">That sounds very reasonable to me.</span> That way, everyone has a choice, and meat consumption still goes down.' }
+                ]
+            },
+            {
+                id: 'ban_vehicles',
+                title: 'Ban of vehicles from city centres',
+                shortTitle: 'Car-Free Cities',
+                icon: 'fa-car-side',
+                question: 'Should private cars be completely banned from city centres to reduce traffic jams and air pollution?',
+                examinerStancePart2: 'You argue AGAINST banning cars from city centres (Contra), pointing out problems for commuters from rural areas, elderly people, and local shop owners. Challenge the student if they support a car ban.',
+                sceneDetails: 'On the left side, a crowded city street is full of cars stuck in a traffic jam with grey exhaust fumes. On the right side, a car-free pedestrian zone has green trees, bicycle lanes, outdoor cafés, and people walking relaxed without noise or pollution.',
+                svgIllustration: `
+                    <svg viewBox="0 0 400 300" class="w-full h-full">
+                        <!-- Links: Stau & Abgase -->
+                        <rect x="0" y="0" width="200" height="300" fill="#e2e8f0"/>
+                        <rect x="0" y="190" width="200" height="110" fill="#475569"/>
+                        <!-- Auto im Stau -->
+                        <rect x="35" y="185" width="110" height="35" rx="8" fill="#dc2626"/>
+                        <polygon points="55,185 70,162 115,162 130,185" fill="#ef4444"/>
+                        <circle cx="62" cy="222" r="14" fill="#1e293b"/>
+                        <circle cx="120" cy="222" r="14" fill="#1e293b"/>
+                        <!-- Abgaswolken -->
+                        <circle cx="22" cy="205" r="10" fill="#94a3b8"/>
+                        <circle cx="12" cy="195" r="13" fill="#94a3b8" opacity="0.7"/>
+                        <text x="100" y="55" font-family="sans-serif" font-size="13" font-weight="bold" fill="#334155" text-anchor="middle">TRAFFIC &amp; SMOG</text>
+
+                        <!-- Rechts: Autofreie Innenstadt -->
+                        <rect x="200" y="0" width="200" height="300" fill="#dcfce7"/>
+                        <rect x="200" y="190" width="200" height="110" fill="#cbd5e1"/>
+                        <!-- Bäume -->
+                        <rect x="245" y="145" width="10" height="45" fill="#78350f"/>
+                        <circle cx="250" cy="130" r="26" fill="#16a34a"/>
+                        <rect x="335" y="145" width="10" height="45" fill="#78350f"/>
+                        <circle cx="340" cy="130" r="26" fill="#22c55e"/>
+                        <!-- Fahrrad Symbol -->
+                        <circle cx="280" cy="225" r="12" fill="none" stroke="#0284c7" stroke-width="3"/>
+                        <circle cx="315" cy="225" r="12" fill="none" stroke="#0284c7" stroke-width="3"/>
+                        <line x1="280" y1="225" x2="298" y2="208" stroke="#0284c7" stroke-width="3"/>
+                        <line x1="298" y1="208" x2="315" y2="225" stroke="#0284c7" stroke-width="3"/>
+                        <text x="300" y="55" font-family="sans-serif" font-size="13" font-weight="bold" fill="#065f46" text-anchor="middle">CAR-FREE ZONE</text>
+                    </svg>
+                `,
+                vocabulary: [
+                    { en: 'public transport', de: 'öffentliche Verkehrsmittel', ex: 'Cities need reliable and affordable public transport before banning cars.' },
+                    { en: 'air pollution / exhaust fumes', de: 'Luftverschmutzung / Abgase', ex: 'Exhaust fumes from cars are dangerous for people with asthma.' },
+                    { en: 'pedestrian zone', de: 'Fußgängerzone', ex: 'A larger pedestrian zone makes shopping much more pleasant.' },
+                    { en: 'commuters / rural areas', de: 'Pendler / ländliche Gebiete', ex: 'Commuters from rural areas often depend on their cars to get to work.' },
+                    { en: 'traffic jam / congestion', de: 'Verkehrsstau', ex: 'Rush-hour traffic jams waste a lot of time and fuel.' },
+                    { en: 'cycle lanes / bike paths', de: 'Fahrradwege', ex: 'Safe cycle lanes encourage more people to ride their bikes.' },
+                    { en: 'local shop owners', de: 'örtliche Ladenbesitzer', ex: 'Some shop owners fear losing customers if cars are banned.' },
+                    { en: 'Park & Ride', de: 'Parken und Fahren (Umstieg auf Bus/Bahn)', ex: 'Free Park & Ride car parks outside the city are a smart solution.' }
+                ],
+                modelDialogue: [
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I strongly support</span> banning private cars from city centres. It would reduce air pollution, noise, and make the streets much safer for cyclists and pedestrians.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I see your point, however</span>, what about elderly people or commuters who live in villages where buses only come once an hour?' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">That\'s a valid concern. Of course</span>, exceptions should be made for disabled people, delivery vans, and emergency vehicles.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Even with exceptions</span>, public transport in many cities is still too expensive and often delayed.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">So we can conclude that</span> cities must first improve public transport and build Park & Ride stations before banning cars completely.' }
+                ]
+            },
+            {
+                id: 'video_cameras',
+                title: 'Video cameras at school',
+                shortTitle: 'School CCTV',
+                icon: 'fa-video',
+                question: 'Should schools install video cameras (CCTV) in hallways and schoolyards to prevent bullying and vandalism?',
+                examinerStancePart2: 'You argue IN FAVOUR of CCTV cameras at school (Pro), arguing that cameras protect students from bullying, theft, and vandalism. Challenge the student if they talk about privacy or feeling watched.',
+                sceneDetails: 'In a school hallway with lockers, a surveillance camera (CCTV) is mounted high up on the wall with a red recording light. Below the camera, two students are walking past; one looks reassured while the other looks uncomfortable and glances up at the lens.',
+                svgIllustration: `
+                    <svg viewBox="0 0 400 300" class="w-full h-full">
+                        <rect x="0" y="0" width="400" height="300" fill="#f1f5f9"/>
+                        <!-- Schließfächer im Schulflur -->
+                        <rect x="30" y="95" width="45" height="155" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+                        <rect x="75" y="95" width="45" height="155" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+                        <rect x="120" y="95" width="45" height="155" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+                        <!-- Überwachungskamera oben rechts -->
+                        <rect x="335" y="45" width="35" height="14" fill="#334155"/>
+                        <polygon points="265,45 340,35 340,70 265,65" fill="#1e293b"/>
+                        <circle cx="265" cy="55" r="8" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+                        <circle cx="275" cy="43" r="3.5" fill="#ef4444"/>
+                        <!-- Sichtkegel der Kamera -->
+                        <polygon points="265,55 150,250 320,250" fill="#ef4444" opacity="0.12"/>
+                        <text x="295" y="25" font-family="sans-serif" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">CCTV REC •</text>
+                        <!-- Boden -->
+                        <rect x="0" y="250" width="400" height="50" fill="#cbd5e1"/>
+                    </svg>
+                `,
+                vocabulary: [
+                    { en: 'surveillance / CCTV cameras', de: 'Überwachungskameras', ex: 'CCTV cameras are already common in train stations and supermarkets.' },
+                    { en: 'right to privacy', de: 'Recht auf Privatsphäre', ex: 'Students have a right to privacy during their breaks at school.' },
+                    { en: 'vandalism / property damage', de: 'Vandalismus / Sachbeschädigung', ex: 'Cameras could stop vandalism in school toilets and hallways.' },
+                    { en: 'bullying / theft', de: 'Mobbing / Diebstahl', ex: 'Security footage can help prove cases of bullying or bike theft.' },
+                    { en: 'feeling of constant supervision', de: 'Gefühl ständiger Beobachtung', ex: 'Constant supervision makes students feel uncomfortable and stressed.' },
+                    { en: 'mutual trust', de: 'gegenseitiges Vertrauen', ex: 'A good school atmosphere should be based on mutual trust, not control.' },
+                    { en: 'deterrent', de: 'Abschreckungsmittel', ex: 'Visible cameras act as a strong deterrent against violence.' },
+                    { en: 'data protection', de: 'Datenschutz', ex: 'Strict data protection rules must control who can watch the videos.' }
+                ],
+                modelDialogue: [
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I am clearly against</span> installing video cameras at school. School should be a safe place based on trust, and cameras violate students\' privacy.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">I understand your concern about privacy, but</span> what about students who get bullied or have their bikes stolen? Cameras could protect them.' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">That\'s true, safety is important. However</span>, bullies will just move to places where there are no cameras, like outside the school gate.' },
+                    { speaker: 'Student B', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">What if cameras were only installed</span> at the bike racks and entrances, and turned off during school hours?' },
+                    { speaker: 'Student A', text: '<span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">Actually, that\'s a fair compromise.</span> Protecting the building at night without filming students during breaks makes a lot of sense.' }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. ALLGEMEINE REDEMITTEL (BILDBESCHREIBUNG & DIALOGFÜHRUNG)
+        // =========================================================================
+        const PICTURE_PHRASES = [
+            {
+                category: '1. Einleitung & Überblick (Introduction)',
+                items: [
+                    { en: 'The picture / illustration shows...', de: 'Das Bild / die Illustration zeigt...' },
+                    { en: 'The picture deals with the topic of...', de: 'Das Bild behandelt das Thema...' },
+                    { en: 'At first glance, you can see...', de: 'Auf den ersten Blick sieht man...' },
+                    { en: 'The picture is divided into two parts...', de: 'Das Bild ist in zwei Teile geteilt...' }
+                ]
+            },
+            {
+                category: '2. Positionen im Bild (Where in the picture?)',
+                items: [
+                    { en: 'In the foreground / background, there is...', de: 'Im Vordergrund / Hintergrund befindet sich...' },
+                    { en: 'On the left-hand side / right-hand side...', de: 'Auf der linken Seite / rechten Seite...' },
+                    { en: 'In the centre / middle of the picture...', de: 'In der Mitte des Bildes...' },
+                    { en: 'At the top / at the bottom...', de: 'Oben / unten im Bild...' }
+                ]
+            },
+            {
+                category: '3. Personen & Handlungen (Present Progressive!)',
+                items: [
+                    { en: 'The person is holding / looking at...', de: 'Die Person hält / schaut auf...' },
+                    { en: 'They are standing in front of...', de: 'Sie stehen vor...' },
+                    { en: 'He / She looks worried / stressed / happy.', de: 'Er / Sie sieht besorgt / gestresst / glücklich aus.' }
+                ]
+            },
+            {
+                category: '4. Vermutungen & Botschaft (Speculating & Message)',
+                items: [
+                    { en: 'It seems as if... / It looks like...', de: 'Es scheint, als ob... / Es sieht so aus, als...' },
+                    { en: 'I suppose / assume that...', de: 'Ich vermute / nehme an, dass...' },
+                    { en: 'The message of the picture is clear: ...', de: 'Die Botschaft des Bildes ist klar: ...' },
+                    { en: 'The picture criticizes the fact that...', de: 'Das Bild kritisiert die Tatsache, dass...' }
+                ]
+            }
+        ];
+
+        const DIALOGUE_PHRASES = [
+            {
+                category: '1. Eigene Meinung äußern (Stating your opinion)',
+                items: [
+                    { en: 'In my opinion / In my view, ...', de: 'Meiner Meinung nach...' },
+                    { en: 'I strongly believe that...', de: 'Ich bin fest davon überzeugt, dass...' },
+                    { en: 'As far as I am concerned, ...', de: 'Was mich betrifft, ...' },
+                    { en: 'If you ask me, ...', de: 'Wenn du mich fragst, ...' }
+                ]
+            },
+            {
+                category: '2. Zustimmen (Agreeing)',
+                items: [
+                    { en: 'I completely agree with you.', de: 'Ich stimme dir vollkommen zu.' },
+                    { en: 'That\'s a very good point.', de: 'Das ist ein sehr guter Punkt.' },
+                    { en: 'You\'re absolutely right about that.', de: 'Da hast du absolut recht.' }
+                ]
+            },
+            {
+                category: '3. Höflich widersprechen (Disagreeing politely)',
+                items: [
+                    { en: 'I see your point, however I think that...', de: 'Ich verstehe deinen Punkt, aber ich denke, dass...' },
+                    { en: 'I partly agree with you, yet...', de: 'Ich stimme dir teilweise zu, dennoch...' },
+                    { en: 'That may be true, but on the other hand...', de: 'Das mag stimmen, aber andererseits...' },
+                    { en: 'I\'m afraid I have to disagree with you because...', de: 'Ich fürchte, ich muss dir widersprechen, weil...' }
+                ]
+            },
+            {
+                category: '4. Nachfragen & Kompromisse finden (Asking & Concluding)',
+                items: [
+                    { en: 'What do you think about...?', de: 'Was denkst du über...?' },
+                    { en: 'Don\'t you think that...?', de: 'Denkst du nicht auch, dass...?' },
+                    { en: 'Let\'s find a middle ground / compromise.', de: 'Lass uns einen Mittelweg / Kompromiss finden.' },
+                    { en: 'So, to sum up, we both agree that...', de: 'Zusammenfassend sind wir uns also einig, dass...' }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 3. APP-ZUSTAND (STATE)
+        // =========================================================================
+        let currentTopic = TOPICS_DATA[0];
+        let currentMode = 'part1'; // 'part1' | 'part2' | 'model'
+        let currentVocabTab = 'topic'; // 'topic' | 'picture' | 'dialogue'
+        let currentExaminer = 'Ms. Miller';
+        let examLevel = 'B1'; // 'B1' | 'B2'
+        let feedbackLanguage = 'Deutsch'; // 'Deutsch' | 'Englisch'
+        let studentTurnCount = 0; // Zählt Schüler-Antworten von 0 bis 5
+        let isRoleplayFinished = false;
+        let autoTTS = true;
+        let chatHistory = []; // Array of { role: 'user' | 'model', text: string }
+        let isWaitingForAI = false;
+        let isRecording = false;
+        let recognition = null;
+
+        // Zustand für hochgeladenes eigenes Arbeitsblatt
+        let customWorksheetData = null; // { title, question, backgroundText, sceneDetails, vocabulary, imageDataUrl, imageMimeType, imageBase64 }
+        let tempUploadedImage = null;   // { dataUrl, mimeType, base64 }
+        let tempWorksheetImageForOCR = null; // Falls ein Arbeitsblatt als Foto hochgeladen wurde
+        let topicCustomImages = {};     // Speichert direkte Bild-/PDF-Ersetzungen pro Thema: { [topicId]: { dataUrl, mimeType, base64, sourceLabel, pdfDoc?, currentPage?, numPages? } }
+        let activePdfState = null;      // Aktives PDF-Dokument für Seitenwechsel im Bildbereich
+
+        // =========================================================================
+        // 4. INITIALISIERUNG
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateApiKeyStatusIndicator();
+            renderTopicButtons();
+            updateTopicUI();
+            renderVocabContent();
+            resetChat();
+            initSpeechRecognition();
+            setupWorksheetDropzone();
+        });
+
+        function getActiveApiKey() {
+            const savedKey = localStorage.getItem('take_a_stand_gemini_api_key') || '';
+            return (EMBEDDED_API_KEY || savedKey).trim();
+        }
+
+        function updateApiKeyStatusIndicator() {
+            const dot = document.getElementById('apiKeyStatusDot');
+            if (!dot) return;
+            const hasKey = Boolean(getActiveApiKey());
+            dot.className = hasKey
+                ? 'w-2 h-2 rounded-full bg-brand-400'
+                : 'w-2 h-2 rounded-full bg-amber-400';
+        }
+
+        function openApiKeyModal() {
+            const input = document.getElementById('apiKeyInputField');
+            if (input) {
+                input.value = localStorage.getItem('take_a_stand_gemini_api_key') || '';
+            }
+            document.getElementById('apiKeyModal').classList.remove('hidden');
+        }
+
+        function closeApiKeyModal() {
+            document.getElementById('apiKeyModal').classList.add('hidden');
+        }
+
+        function saveApiKeyFromModal() {
+            const val = document.getElementById('apiKeyInputField').value.trim();
+            if (val) {
+                localStorage.setItem('take_a_stand_gemini_api_key', val);
+                showToast('Gemini API-Key gespeichert – Live-KI aktiv!');
+            } else {
+                localStorage.removeItem('take_a_stand_gemini_api_key');
+                showToast('Offline-/Trainingsmodus aktiv.');
+            }
+            updateApiKeyStatusIndicator();
+            closeApiKeyModal();
+        }
+
+        function clearSavedApiKey() {
+            localStorage.removeItem('take_a_stand_gemini_api_key');
+            document.getElementById('apiKeyInputField').value = '';
+            updateApiKeyStatusIndicator();
+            closeApiKeyModal();
+            showToast('API-Key entfernt – Offline-/Trainingsmodus aktiv.');
+        }
+
+        function setExamLevel(level) {
+            examLevel = level;
+            const isB1 = level === 'B1';
+            document.getElementById('btnLevelB1').className = isB1
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-navy-900 text-white shadow-2xs cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+            document.getElementById('btnLevelB2').className = !isB1
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-navy-900 text-white shadow-2xs cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+
+            document.getElementById('examinerRoleSubtitle').textContent = `Prüfungsgespräch • Niveau ${examLevel} (Klasse 10 Realschule)`;
+            resetChat();
+            showToast(`Prüfungsniveau auf ${examLevel} gesetzt.`);
+        }
+
+        function setFeedbackLanguage(lang) {
+            feedbackLanguage = lang;
+            const isDE = lang === 'Deutsch';
+            document.getElementById('btnFeedbackDE').className = isDE
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-brand-600 text-white shadow-2xs cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+            document.getElementById('btnFeedbackEN').className = !isDE
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-brand-600 text-white shadow-2xs cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+
+            showToast(`Abschluss-Feedback erfolgt auf ${feedbackLanguage}.`);
+        }
+
+        function updateTurnCounterUI() {
+            const badge = document.getElementById('turnCounterBadge');
+            const text = document.getElementById('turnCounterText');
+            if (!badge || !text) return;
+
+            text.textContent = `Antwort ${studentTurnCount} / ${MAX_STUDENT_TURNS}`;
+            if (isRoleplayFinished || studentTurnCount >= MAX_STUDENT_TURNS) {
+                badge.className = 'px-2.5 py-1.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center space-x-1.5';
+            } else if (studentTurnCount >= 4) {
+                badge.className = 'px-2.5 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold flex items-center space-x-1.5';
+            } else {
+                badge.className = 'px-2.5 py-1.5 rounded-xl bg-navy-900/5 border border-slate-300 text-navy-900 text-xs font-bold flex items-center space-x-1.5';
+            }
+        }
+
+        function setRoleplayFinishedState(finished) {
+            isRoleplayFinished = finished;
+            const chatForm = document.getElementById('chatForm');
+            const completedBanner = document.getElementById('roundCompletedBanner');
+            const btnFeedback = document.getElementById('btnFeedback');
+
+            if (finished) {
+                chatForm.classList.add('hidden');
+                completedBanner.classList.remove('hidden');
+                btnFeedback.disabled = true;
+                btnFeedback.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                chatForm.classList.remove('hidden');
+                completedBanner.classList.add('hidden');
+                btnFeedback.disabled = false;
+                btnFeedback.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            updateTurnCounterUI();
+        }
+
+        function renderTopicButtons() {
+            const container = document.getElementById('topicSelectorContainer');
+            if (!container) return;
+            container.innerHTML = TOPICS_DATA.map((topic, index) => {
+                const isActive = topic.id === currentTopic.id;
+                return `
+                    <button type="button" onclick="selectTopicByIndex(${index})" class="shrink-0 flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                        isActive
+                            ? 'bg-brand-600 text-white shadow-xs'
+                            : 'bg-navy-900/60 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/70'
+                    }">
+                        <i class="fa-solid ${topic.icon}"></i>
+                        <span>${topic.shortTitle}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const activeBtn = container.querySelector('.bg-brand-600');
+            if (activeBtn) {
+                activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        }
+
+        function selectTopicByIndex(index) {
+            const safeIndex = (index + TOPICS_DATA.length) % TOPICS_DATA.length;
+            currentTopic = TOPICS_DATA[safeIndex];
+            renderTopicButtons();
+            updateTopicUI();
+            renderVocabContent();
+            if (currentMode === 'model') {
+                renderStaticModelDialogue();
+            } else {
+                resetChat();
+            }
+            showToast(`Thema ${safeIndex + 1}/${TOPICS_DATA.length}: ${currentTopic.title}`);
+        }
+
+        function selectNextTopic() {
+            const currentIndex = TOPICS_DATA.findIndex(t => t.id === currentTopic.id);
+            const nextIndex = (currentIndex + 1) % TOPICS_DATA.length;
+            selectTopicByIndex(nextIndex);
+        }
+
+        function selectPreviousTopic() {
+            const currentIndex = TOPICS_DATA.findIndex(t => t.id === currentTopic.id);
+            const prevIndex = (currentIndex - 1 + TOPICS_DATA.length) % TOPICS_DATA.length;
+            selectTopicByIndex(prevIndex);
+        }
+
+        // UI an aktuelles Thema & aktuellen Modus anpassen
+        function updateTopicUI() {
+            const hasCustom = Boolean(customWorksheetData);
+            const activeTitle = hasCustom ? customWorksheetData.title : currentTopic.title;
+            const activeQuestion = hasCustom ? customWorksheetData.question : currentTopic.question;
+            const activeSceneDetails = hasCustom ? customWorksheetData.sceneDetails : currentTopic.sceneDetails;
+
+            document.getElementById('currentTopicTitle').textContent = activeTitle;
+            document.getElementById('discussionQuestionText').textContent = `"${activeQuestion}"`;
+            document.getElementById('sceneDetailsContent').textContent = activeSceneDetails;
+            document.getElementById('modelDialogueTitle').textContent = `Musterdialog: ${activeTitle}`;
+
+            // Bild, PDF-Seite oder Standard-SVG anzeigen
+            const illustrationContainer = document.getElementById('topicIllustrationContainer');
+            const btnResetDirect = document.getElementById('btnResetDirectImage');
+            const pdfControls = document.getElementById('directPdfPageControls');
+            const directImgObj = topicCustomImages[currentTopic.id];
+
+            if (directImgObj && directImgObj.dataUrl) {
+                illustrationContainer.innerHTML = `
+                    <img src="${directImgObj.dataUrl}" alt="Eigenes Prüfungsbild" class="w-full h-full object-contain bg-white">
+                    <span class="absolute top-2 left-2 bg-navy-900/85 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md shadow-xs">
+                        ${directImgObj.sourceLabel || 'Eigenes Bild'}
+                    </span>
+                `;
+                btnResetDirect.classList.remove('hidden');
+                if (directImgObj.numPages && directImgObj.numPages > 1) {
+                    activePdfState = directImgObj;
+                    pdfControls.classList.remove('hidden');
+                    document.getElementById('directPdfPageIndicator').textContent = `${directImgObj.currentPage} / ${directImgObj.numPages}`;
+                } else {
+                    pdfControls.classList.add('hidden');
+                }
+            } else if (hasCustom && customWorksheetData.imageDataUrl) {
+                illustrationContainer.innerHTML = `
+                    <img src="${customWorksheetData.imageDataUrl}" alt="Eigenes Prüfungsbild" class="w-full h-full object-contain bg-white">
+                    <span class="absolute top-2 left-2 bg-navy-900/85 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md shadow-xs">
+                        Arbeitsblatt-Bild
+                    </span>
+                `;
+                btnResetDirect.classList.add('hidden');
+                pdfControls.classList.add('hidden');
+            } else {
+                illustrationContainer.innerHTML = currentTopic.svgIllustration;
+                btnResetDirect.classList.add('hidden');
+                pdfControls.classList.add('hidden');
+            }
+
+            // Bilddetails standardmäßig einklappen beim Themenwechsel
+            document.getElementById('sceneDetailsBox').classList.add('hidden');
+            document.getElementById('sceneDetailsBtnText').textContent = 'Bilddetails einblenden';
+
+            // Modus-spezifische Texte anpassen
+            const phaseBadge = document.getElementById('phaseBadge');
+            const taskLabel = document.getElementById('taskInstructionLabel');
+            const taskText = document.getElementById('taskInstructionText');
+
+            if (currentMode === 'part1') {
+                phaseBadge.textContent = 'Part 1: Picture & Opinion';
+                phaseBadge.className = 'bg-brand-100 text-brand-800 text-xs font-bold px-2.5 py-1 rounded-lg uppercase tracking-wide';
+                taskLabel.textContent = 'Aufgabe (Prüfungsteil 1 – Monolog):';
+                taskText.textContent = 'Beschreibe das Bild strukturiert (Vordergrund, Hintergrund, Details, Botschaft) und beantworte dann die Diskussionsfrage mit deiner eigenen Meinung.';
+            } else if (currentMode === 'part2') {
+                phaseBadge.textContent = 'Part 2: Controversial Dialogue';
+                phaseBadge.className = 'bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-lg uppercase tracking-wide';
+                taskLabel.textContent = 'Aufgabe (Prüfungsteil 2 – Streitgespräch):';
+                taskText.textContent = 'Diskutiere kontrovers mit dem Prüfer! Begründe deinen Standpunkt, gehe auf Gegenargumente ein ("I see your point, however...") und sucht einen Kompromiss.';
+            }
+        }
+
+        // Prüfungsmodus wechseln (Phase 1, Phase 2, Musterdialog)
+        function switchMode(mode) {
+            currentMode = mode;
+
+            // Tab-Styling aktualisieren
+            const tabs = { part1: 'tabPart1', part2: 'tabPart2', model: 'tabModel' };
+            Object.entries(tabs).forEach(([key, btnId]) => {
+                const btn = document.getElementById(btnId);
+                if (key === mode) {
+                    btn.className = 'flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-navy-900 text-white shadow-sm';
+                } else {
+                    btn.className = 'flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+                }
+            });
+
+            const examPromptCard = document.getElementById('examPromptCard');
+            const chatContainerCard = document.getElementById('chatContainerCard');
+            const modelDialogueCard = document.getElementById('modelDialogueCard');
+
+            if (mode === 'model') {
+                examPromptCard.classList.add('hidden');
+                chatContainerCard.classList.add('hidden');
+                modelDialogueCard.classList.remove('hidden');
+                renderStaticModelDialogue();
+            } else {
+                examPromptCard.classList.remove('hidden');
+                chatContainerCard.classList.remove('hidden');
+                modelDialogueCard.classList.add('hidden');
+                updateTopicUI();
+                resetChat();
+            }
+        }
+
+        // Bilddetails ein-/ausblenden
+        function toggleSceneDetails() {
+            const box = document.getElementById('sceneDetailsBox');
+            const btnText = document.getElementById('sceneDetailsBtnText');
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                btnText.textContent = 'Bilddetails ausblenden';
+            } else {
+                box.classList.add('hidden');
+                btnText.textContent = 'Bilddetails einblenden';
+            }
+        }
+
+        // Prüfer wechseln (Ms. Miller / Mr. Taylor)
+        function setExaminer(name) {
+            currentExaminer = name;
+            const isMiller = name === 'Ms. Miller';
+            document.getElementById('btnExaminerMiller').className = isMiller
+                ? 'px-3 py-1 rounded-lg text-xs font-medium transition bg-brand-600 text-white'
+                : 'px-3 py-1 rounded-lg text-xs font-medium transition text-slate-300 hover:text-white';
+            document.getElementById('btnExaminerTaylor').className = !isMiller
+                ? 'px-3 py-1 rounded-lg text-xs font-medium transition bg-brand-600 text-white'
+                : 'px-3 py-1 rounded-lg text-xs font-medium transition text-slate-300 hover:text-white';
+
+            document.getElementById('examinerAvatar').textContent = isMiller ? 'MM' : 'MT';
+            document.getElementById('examinerNameDisplay').textContent = `${name} (English Examiner)`;
+            resetChat();
+        }
+
+        // =========================================================================
+        // 5. CHAT-LOGIK & GEMINI API INTEGRATION (NEUE ABLAUF- & PRÜFUNGSREGELN)
+        // =========================================================================
+        function resetChat() {
+            window.speechSynthesis?.cancel();
+            chatHistory = [];
+            studentTurnCount = 0;
+            setRoleplayFinishedState(false);
+
+            const messagesDiv = document.getElementById('chatMessages');
+            messagesDiv.innerHTML = '';
+
+            const activeTitle = customWorksheetData ? customWorksheetData.title : currentTopic.title;
+            const activeQuestion = customWorksheetData ? customWorksheetData.question : currentTopic.question;
+            const worksheetNote = customWorksheetData ? ' *(based on your uploaded worksheet)*' : '';
+
+            let welcomeText = '';
+            if (currentMode === 'part1') {
+                welcomeText = `Hello! I'm ${currentExaminer}, your English examiner today (Level **${examLevel}**). Our topic is **"${activeTitle}"**${worksheetNote}.\n\nPlease look at the picture above: **What can you see in the picture, and what is your opinion on the discussion question?**`;
+            } else if (currentMode === 'part2') {
+                welcomeText = `Welcome to our discussion on **"${activeTitle}"**${worksheetNote} (Level **${examLevel}**).\n\nLet's take a stand: *${activeQuestion}*\n\n**What is your position on this issue, and why do you think so?**`;
+            }
+
+            if (welcomeText) {
+                addMessageToUI('model', welcomeText, false);
+                chatHistory.push({ role: 'model', text: welcomeText });
+            }
+        }
+
+        function handleEnterKey(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                handleUserSubmit(event);
+            }
+        }
+
+        async function handleUserSubmit(event) {
+            event.preventDefault();
+            if (isWaitingForAI || isRoleplayFinished) return;
+
+            const inputEl = document.getElementById('userInput');
+            const userText = inputEl.value.trim();
+            if (!userText) return;
+
+            // Stoppe laufende Spracheingabe falls aktiv
+            if (isRecording && recognition) {
+                recognition.stop();
+            }
+
+            inputEl.value = '';
+
+            // Prüfe, ob der Schüler exakt "FEEDBACK" geschrieben hat -> Sofortiges Beenden & Feedback
+            if (userText.toUpperCase() === 'FEEDBACK') {
+                addMessageToUI('user', userText);
+                await finishRoleplayAndGenerateFeedback();
+                return;
+            }
+
+            // Normale Schüler-Antwort zählen (1 bis 5)
+            studentTurnCount += 1;
+            updateTurnCounterUI();
+
+            addMessageToUI('user', userText);
+            chatHistory.push({ role: 'user', text: userText });
+
+            // Regel 3: Nach genau 5 Antworten des Schülers wird das Rollenspiel automatisch beendet
+            if (studentTurnCount >= MAX_STUDENT_TURNS) {
+                await finishRoleplayAndGenerateFeedback();
+            } else {
+                await sendToGeminiExaminer();
+            }
+        }
+
+        // System-Instruktion für den KI-Prüfer (exakt nach den neuen Ablauf- & Prüfungsregeln)
+        function buildSystemInstruction(isFeedbackRequest = false) {
+            const activeTitle = customWorksheetData ? customWorksheetData.title : currentTopic.title;
+            const activeQuestion = customWorksheetData ? customWorksheetData.question : currentTopic.question;
+            const hasDirectImage = Boolean(topicCustomImages[currentTopic.id]?.base64);
+            const activeSceneDetails = hasDirectImage
+                ? 'The student/teacher has replaced the default illustration with their own uploaded picture/PDF page (attached to the student message). Refer to this uploaded image naturally.'
+                : (customWorksheetData ? customWorksheetData.sceneDetails : currentTopic.sceneDetails);
+
+            let worksheetContextBlock = '';
+            if (customWorksheetData) {
+                worksheetContextBlock = `\nCUSTOM WORKSHEET MATERIAL:
+- Worksheet Title: "${customWorksheetData.title}"
+- Worksheet Text / Arguments:
+"""
+${customWorksheetData.backgroundText.slice(0, 4500)}
+"""
+Base your questions and counter-arguments on this worksheet material.`;
+            }
+
+            const levelDescription = examLevel === 'B2'
+                ? 'CEFR level B2 (upper-intermediate, nuanced vocabulary, complex follow-up questions, challenging counter-arguments)'
+                : 'CEFR level B1 (Grade 10 Realschule NRW, clear and accessible English, supportive yet challenging)';
+
+            const coreRules = `ABLAUF & REGELN (STRIKT EINHALTEN):
+1. Du bist ${currentExaminer}, ein freundlicher Englisch-Prüfer für das Niveau ${examLevel} (${levelDescription}). Das Thema ist "${activeTitle}".
+2. Stelle IMMER NUR EINE EINZIGE Frage gleichzeitig. Warte auf die Antwort des Schülers, bevor du nachhakst oder die nächste Frage stellst.
+3. WICHTIG: Gib während des laufenden Gesprächs NOCH KEIN Feedback, keine Korrekturen und keine Bewertung ab! Bleibe vollständig in deiner Prüfer-Rolle.
+4. Halte deine Gesprächsbeiträge kurz und natürlich (2–3 Sätze + 1 gezielte Frage am Ende).${worksheetContextBlock}`;
+
+            if (isFeedbackRequest) {
+                const isGerman = feedbackLanguage === 'Deutsch';
+                const heading1 = isGerman ? 'Das war gut:' : 'What went well:';
+                const heading2 = isGerman ? 'Sprachliche Korrekturen:' : 'Language corrections:';
+                const heading3 = isGerman ? 'Tipp für die Prüfung:' : 'Tip for the exam:';
+                const langInstruction = isGerman
+                    ? 'Schreibe das gesamte Feedback auf DEUTSCH (englische Beispielsätze und Zitate aus dem Gespräch bleiben im Original auf Englisch).'
+                    : 'Write the entire feedback in ENGLISH.';
+
+                return `Du bist ${currentExaminer}, ein freundlicher Englisch-Prüfer für das Niveau ${examLevel} zum Thema "${activeTitle}".
+Das Rollenspiel ist jetzt beendet. ${langInstruction}
+
+Gib ein strukturiertes Feedback in EXAKT diesen drei Punkten (nutze genau diese Überschriften):
+
+1. **${heading1}**
+(Nenne 2 konkrete positive Beispiele oder gelungene Formulierungen/Argumente direkt aus den Antworten des Schülers in diesem Gespräch.)
+
+2. **${heading2}**
+(Liste bis zu 3 konkrete Grammatik-, Rechtschreib- oder Vokabelfehler aus den tatsächlichen Antworten des Schülers auf und zeige jeweils die korrigierte Version auf Niveau ${examLevel}. Falls der Schüler weniger als 3 Fehler gemacht hat, zeige stattdessen stilistisch noch bessere Formulierungen für Niveau ${examLevel}.)
+
+3. **${heading3}**
+(Gib genau 1 konkreten, direkt umsetzbaren Verbesserungsvorschlag für die mündliche Prüfung auf Niveau ${examLevel}.)`;
+            }
+
+            if (currentMode === 'part1') {
+                return `${coreRules}
+CURRENT EXAM PHASE: Part 1 (Picture Description & Opinion) – Student Turn ${studentTurnCount} of ${MAX_STUDENT_TURNS}.
+PICTURE DETAILS (for your reference): ${activeSceneDetails}
+DISCUSSION QUESTION: "${activeQuestion}"
+
+YOUR TASK FOR THIS TURN:
+- React briefly in character to what the student just said (WITHOUT correcting mistakes or giving feedback!).
+- If they only described part of the picture or haven't answered the discussion question yet, ask ONE focused follow-up question (e.g., about the background, the message of the picture, or their opinion on "${activeQuestion}").
+- If they already answered the main question, ask ONE deeper follow-up question on the topic "${activeTitle}" suitable for level ${examLevel}.`;
+            } else {
+                const stanceInstruction = customWorksheetData
+                    ? `Take a clear, controversial counter-position to whatever the student argues so the student has to defend their stand.`
+                    : currentTopic.examinerStancePart2;
+
+                return `${coreRules}
+CURRENT EXAM PHASE: Part 2 (Controversial Discussion) – Student Turn ${studentTurnCount} of ${MAX_STUDENT_TURNS}.
+DISCUSSION QUESTION: "${activeQuestion}"
+YOUR ASSIGNED STANCE: ${stanceInstruction}
+
+YOUR TASK FOR THIS TURN:
+- React briefly in character to the student's argument (WITHOUT correcting mistakes or giving feedback!).
+- Present ONE concise counter-argument from your assigned stance and end with ONE direct question back to the student.`;
+            }
+        }
+
+        // Gemini API Aufruf mit Exponential Backoff (nutzt hinterlegten Key oder Laufzeit-Umgebung)
+        async function callGeminiAPI(contentsPayload, systemInstructionText) {
+            const apiKey = getActiveApiKey();
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: contentsPayload,
+                systemInstruction: {
+                    parts: [{ text: systemInstructionText }]
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!replyText) {
+                        throw new Error('Empty response from Gemini');
+                    }
+                    return replyText;
+                } catch (error) {
+                    if (attempt === delays.length) {
+                        throw error;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                }
+            }
+        }
+
+        // Intelligenter Offline-/Trainingsmodus (falls kein API-Key aktiv ist)
+        function generateOfflineExaminerReply() {
+            const activeTitle = customWorksheetData ? customWorksheetData.title : currentTopic.title;
+            const activeQuestion = customWorksheetData ? customWorksheetData.question : currentTopic.question;
+            const isB2 = examLevel === 'B2';
+
+            if (currentMode === 'part1') {
+                const part1QuestionsB1 = [
+                    `Thank you for sharing that. Looking more closely at the picture, what do you think is the main message or problem shown here?`,
+                    `I see. Now, thinking about the discussion question ("${activeQuestion}"), what is your personal opinion on this?`,
+                    `That's an interesting point. Can you give a concrete example from everyday life or school to support your view?`,
+                    `One last question before we finish: What could teenagers themselves do to improve the situation regarding ${activeTitle}?`
+                ];
+                const part1QuestionsB2 = [
+                    `Thank you. Moving beyond the visible details, how would you interpret the underlying message or contrast in this picture?`,
+                    `That's a thoughtful observation. Turning to the prompt ("${activeQuestion}"), where do you stand on this controversial issue, and why?`,
+                    `I see your point. However, what might critics say against your position, and how would you respond to them?`,
+                    `For our final question: What long-term consequences do you expect if nothing changes in the area of ${activeTitle}?`
+                ];
+                const pool = isB2 ? part1QuestionsB2 : part1QuestionsB1;
+                return pool[Math.min(studentTurnCount - 1, pool.length - 1)];
+            } else {
+                const part2QuestionsB1 = [
+                    `I see your point, however many people argue the exact opposite because of costs and personal freedom. How would you reply to that?`,
+                    `That's a fair argument, yet don't you think that strict rules or bans often create new problems in everyday life?`,
+                    `Interesting! Still, if you had to convince someone who completely disagrees with you on ${activeTitle}, what would be your strongest argument?`,
+                    `We clearly have different views here. What kind of compromise could both sides agree on in the end?`
+                ];
+                const part2QuestionsB2 = [
+                    `I acknowledge your perspective, yet opponents would argue that such measures disproportionately affect ordinary people. How do you weigh those drawbacks against the benefits?`,
+                    `That's a compelling point, though isn't there a risk that this approach only addresses the symptoms rather than the root cause of ${activeTitle}?`,
+                    `Fair enough, but if governments or schools actually implemented your idea, how could it be enforced realistically?`,
+                    `Since both sides have valid concerns, what balanced compromise would you propose as a final conclusion?`
+                ];
+                const pool = isB2 ? part2QuestionsB2 : part2QuestionsB1;
+                return pool[Math.min(studentTurnCount - 1, pool.length - 1)];
+            }
+        }
+
+        function generateOfflineStructuredFeedback() {
+            const userMsgs = chatHistory.filter(m => m.role === 'user').map(m => m.text);
+            const activeTitle = customWorksheetData ? customWorksheetData.title : currentTopic.title;
+            const isGerman = feedbackLanguage === 'Deutsch';
+
+            // 2 konkrete Zitate/Beispiele aus den Schülerantworten extrahieren
+            const sample1 = userMsgs[0] ? `"${userMsgs[0].slice(0, 85)}${userMsgs[0].length > 85 ? '...' : ''}"` : '"In my opinion..."';
+            const sample2 = userMsgs.length > 1
+                ? `"${userMsgs[userMsgs.length - 1].slice(0, 85)}${userMsgs[userMsgs.length - 1].length > 85 ? '...' : ''}"`
+                : 'Klare Beantwortung der Eingangsfrage zum Thema ' + activeTitle;
+
+            // Einfache Muster-Erkennung typischer Schülerfehler für konkrete Korrekturen
+            const joinedText = userMsgs.join(' ');
+            const corrections = [];
+
+            if (/\bi think that\b/i.test(joinedText) && examLevel === 'B2') {
+                corrections.push(isGerman
+                    ? `Stilistik (Niveau B2): Statt mehrfach *"I think..."* → Besser: *"From my perspective, ..."* oder *"I am convinced that..."*`
+                    : `Style (Level B2): Instead of repeating *"I think..."* → Better: *"From my perspective, ..."* or *"I am convinced that..."*`);
+            }
+            if (/\bpeoples\b/i.test(joinedText)) {
+                corrections.push(isGerman
+                    ? `Grammatik: *"peoples"* → Richtig: *"people"* (Plural ohne -s)`
+                    : `Grammar: *"peoples"* → Correct: *"people"* (irregular plural without -s)`);
+            }
+            if (/\bin the picture you see\b|\bon the picture\b/i.test(joinedText)) {
+                corrections.push(isGerman
+                    ? `Präposition / Zeitform: *"on the picture / you see"* → Richtig: *"in the picture, I can see..."*`
+                    : `Preposition: *"on the picture"* → Correct: *"in the picture, I can see..."*`);
+            }
+            if (/\bi am agree\b/i.test(joinedText)) {
+                corrections.push(isGerman
+                    ? `Grammatik: *"I am agree"* → Richtig: *"I agree"* (ohne *am*)`
+                    : `Grammar: *"I am agree"* → Correct: *"I agree"* (no *am* needed)`);
+            }
+            if (/\bbecause of\s+[a-z]+\s+(is|are|can|have|has)\b/i.test(joinedText)) {
+                corrections.push(isGerman
+                    ? `Konnektor: Nach *"because of"* folgt ein Nomen; vor einem ganzen Satz nutzt man *"because"*`
+                    : `Connector: Use *"because"* (not *"because of"*) before a full clause with a verb`);
+            }
+
+            // Auffüllen mit niveaugerechten Optimierungsvorschlägen, falls < 2 Fehler erkannt wurden
+            if (corrections.length === 0) {
+                corrections.push(isGerman
+                    ? `Satzverknüpfung (${examLevel}): Nutze Konnektoren wie *"Furthermore, ..."* oder *"On the other hand, ..."*, um deine Sätze flüssiger zu verbinden.`
+                    : `Linking words (${examLevel}): Use connectors like *"Furthermore, ..."* or *"On the other hand, ..."* to connect your ideas more smoothly.`);
+                corrections.push(isGerman
+                    ? `Reaktion auf den Prüfer: Greife das Gegenargument direkt auf mit *"I see your point, however..."* statt direkt neu anzusetzen.`
+                    : `Reacting to the examiner: Acknowledge the counter-argument directly with *"I see your point, however..."* before giving your reply.`);
+            }
+
+            if (isGerman) {
+                return `1. **Das war gut:**\n- Du bist direkt auf das Thema **${activeTitle}** eingegangen, z. B. mit: ${sample1}\n- Du hast das Gespräch über ${userMsgs.length} Runde(n) aktiv auf Englisch fortgeführt: ${sample2}\n\n2. **Sprachliche Korrekturen:**\n${corrections.slice(0, 3).map(c => `- ${c}`).join('\n')}\n\n3. **Tipp für die Prüfung:**\n- Belege jedes Argument auf Niveau **${examLevel}** nach der **PEE-Regel** (*Point – Explanation – Example*): Nenne erst deine Meinung, begründe sie mit *because / since* und ergänze ein konkretes Beispiel aus dem Alltag.`;
+            } else {
+                return `1. **What went well:**\n- You engaged directly with the topic **${activeTitle}**, for example: ${sample1}\n- You kept the conversation going across ${userMsgs.length} turn(s) in English: ${sample2}\n\n2. **Language corrections:**\n${corrections.slice(0, 3).map(c => `- ${c}`).join('\n')}\n\n3. **Tip for the exam:**\n- Structure every argument at level **${examLevel}** using the **PEE method** (*Point – Explanation – Example*): state your opinion clearly, explain why using *because / since*, and add one real-life example.`;
+            }
+        }
+
+        async function sendToGeminiExaminer() {
+            isWaitingForAI = true;
+            setInputDisabled(true);
+            const typingId = addTypingIndicator();
+
+            try {
+                // Aktives eigenes Bild ermitteln (direkt am Thema gewechselt oder aus Arbeitsblatt)
+                const activeImageObj = topicCustomImages[currentTopic.id]?.base64
+                    ? topicCustomImages[currentTopic.id]
+                    : (customWorksheetData?.imageBase64 ? customWorksheetData : null);
+
+                // Konvertiere Chatverlauf in Gemini API Format (inkl. eigenem Prüfungsbild/PDF-Seite falls vorhanden)
+                const contents = chatHistory.map((msg, idx) => {
+                    const parts = [{ text: msg.text }];
+                    if (idx === 1 && msg.role === 'user' && activeImageObj?.imageBase64) {
+                        parts.push({
+                            inlineData: {
+                                mimeType: activeImageObj.imageMimeType,
+                                data: activeImageObj.imageBase64
+                            }
+                        });
+                    } else if (idx === 1 && msg.role === 'user' && activeImageObj?.base64) {
+                        parts.push({
+                            inlineData: {
+                                mimeType: activeImageObj.mimeType,
+                                data: activeImageObj.base64
+                            }
+                        });
+                    }
+                    return {
+                        role: msg.role === 'user' ? 'user' : 'model',
+                        parts: parts
+                    };
+                });
+
+                const aiResponse = await callGeminiAPI(contents, buildSystemInstruction(false));
+                removeTypingIndicator(typingId);
+                addMessageToUI('model', aiResponse, true);
+                chatHistory.push({ role: 'model', text: aiResponse });
+            } catch (err) {
+                removeTypingIndicator(typingId);
+                const offlineReply = generateOfflineExaminerReply();
+                addMessageToUI('model', offlineReply, true);
+                chatHistory.push({ role: 'model', text: offlineReply });
+            } finally {
+                isWaitingForAI = false;
+                setInputDisabled(false);
+            }
+        }
+
+        // Rollenspiel beenden & strukturiertes 3-Punkte-Feedback ausgeben
+        async function finishRoleplayAndGenerateFeedback() {
+            if (isWaitingForAI) return;
+
+            const userMessagesCount = chatHistory.filter(m => m.role === 'user').length;
+            if (userMessagesCount === 0) {
+                showToast('Schreibe oder sprich zuerst mindestens eine Antwort im Chat!');
+                return;
+            }
+
+            isWaitingForAI = true;
+            setInputDisabled(true);
+            setRoleplayFinishedState(true);
+            const typingId = addTypingIndicator();
+
+            try {
+                const contents = [
+                    ...chatHistory.map(msg => ({
+                        role: msg.role === 'user' ? 'user' : 'model',
+                        parts: [{ text: msg.text }]
+                    })),
+                    {
+                        role: 'user',
+                        parts: [{ text: `FEEDBACK – Please end the roleplay now and give me the structured 3-point feedback in ${feedbackLanguage} for level ${examLevel}.` }]
+                    }
+                ];
+
+                const feedbackResponse = await callGeminiAPI(contents, buildSystemInstruction(true));
+                removeTypingIndicator(typingId);
+                addMessageToUI('feedback', feedbackResponse, false);
+            } catch (err) {
+                removeTypingIndicator(typingId);
+                const offlineFeedback = generateOfflineStructuredFeedback();
+                addMessageToUI('feedback', offlineFeedback, false);
+            } finally {
+                isWaitingForAI = false;
+                setInputDisabled(false);
+            }
+        }
+
+        // Klick auf den FEEDBACK-Button im Chat-Header
+        async function requestExamFeedback() {
+            if (isRoleplayFinished) return;
+            await finishRoleplayAndGenerateFeedback();
+        }
+
+        // =========================================================================
+        // 6. MUSTERDIALOG-GENERATOR (STATISCH & KI-GENERIERT)
+        // =========================================================================
+        function renderStaticModelDialogue() {
+            const container = document.getElementById('modelDialogueContent');
+            container.innerHTML = currentTopic.modelDialogue.map((line, index) => {
+                const isStudentA = line.speaker.includes('A');
+                return `
+                    <div class="p-3.5 rounded-xl border ${isStudentA ? 'bg-slate-50 border-slate-200' : 'bg-blue-50/40 border-blue-100'}">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold uppercase tracking-wider ${isStudentA ? 'text-navy-900' : 'text-brand-700'}">
+                                ${line.speaker} ${isStudentA ? '(Position 1)' : '(Position 2)'}
+                            </span>
+                            <button onclick="speakText(this.parentElement.nextElementSibling.innerText)" title="Zeile vorlesen" class="text-slate-400 hover:text-brand-600 text-xs transition">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                        <p class="text-sm text-slate-800 leading-relaxed">${line.text}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function generateDynamicModelDialogue() {
+            const btn = document.getElementById('btnGenerateNewDialogue');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Generiere...</span>`;
+
+            const container = document.getElementById('modelDialogueContent');
+            const activeTitle = customWorksheetData ? customWorksheetData.title : currentTopic.title;
+            const activeQuestion = customWorksheetData ? customWorksheetData.question : currentTopic.question;
+            const extraContext = customWorksheetData
+                ? `\nUse facts, arguments, and vocabulary from this worksheet text:\n"""${customWorksheetData.backgroundText.slice(0, 3000)}"""`
+                : '';
+
+            container.innerHTML = `
+                <div class="py-12 text-center text-slate-500 space-y-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-2xl text-brand-500 animate-bounce"></i>
+                    <p class="text-sm font-medium">Erstelle einen neuen kontroversen B1-Prüfungsdialog zum Thema "${activeTitle}"...</p>
+                </div>
+            `;
+
+            const prompt = `Create a realistic, controversial oral exam dialogue (6 turns total, alternating between Student A and Student B) for 10th-grade Realschule NRW students (CEFR B1 level) on the topic "${activeTitle}" and the question: "${activeQuestion}".${extraContext}
+Student A and Student B must have opposite opinions at first, use strong B1 linking words and discussion phrases, and reach a realistic compromise at the end.
+Wrap 1–2 great B1 exam phrases per turn in <span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">...</span> tags.
+Return ONLY a valid JSON array of objects with keys "speaker" ("Student A" or "Student B") and "text".`;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    speaker: { type: "STRING" },
+                                    text: { type: "STRING" }
+                                },
+                                required: ["speaker", "text"]
+                            }
+                        }
+                    }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const parsedDialogue = JSON.parse(jsonText);
+
+                if (Array.isArray(parsedDialogue) && parsedDialogue.length > 0) {
+                    currentTopic.modelDialogue = parsedDialogue;
+                    renderStaticModelDialogue();
+                    showToast('Neuer KI-Musterdialog erstellt!');
+                } else {
+                    throw new Error('Invalid JSON structure');
+                }
+            } catch (error) {
+                renderStaticModelDialogue();
+                showToast('Konnte keinen neuen Dialog laden – Standarddialog angezeigt.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+
+        function readModelDialogueAloud() {
+            const fullText = currentTopic.modelDialogue
+                .map(line => line.text.replace(/<[^>]*>/g, ''))
+                .join(' ... ');
+            speakText(fullText);
+        }
+
+        // =========================================================================
+        // 7. WORTSCHATZ- & REDEMITTEL-SIDEBAR
+        // =========================================================================
+        function switchVocabTab(tab) {
+            currentVocabTab = tab;
+            const tabs = { topic: 'vocabTabTopic', picture: 'vocabTabPicture', dialogue: 'vocabTabDialogue' };
+            Object.entries(tabs).forEach(([key, btnId]) => {
+                const btn = document.getElementById(btnId);
+                if (key === tab) {
+                    btn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold transition bg-white text-navy-900 shadow-xs';
+                } else {
+                    btn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+                }
+            });
+            renderVocabContent();
+        }
+
+        function renderVocabContent() {
+            const container = document.getElementById('vocabContentContainer');
+            const query = document.getElementById('vocabSearchInput').value.toLowerCase().trim();
+
+            if (currentVocabTab === 'topic') {
+                const customVocab = customWorksheetData?.vocabulary || [];
+                const combinedVocab = [...customVocab, ...currentTopic.vocabulary];
+                const activeTitle = customWorksheetData ? customWorksheetData.title : currentTopic.title;
+
+                const filtered = combinedVocab.filter(item =>
+                    item.en.toLowerCase().includes(query) ||
+                    item.de.toLowerCase().includes(query) ||
+                    item.ex.toLowerCase().includes(query)
+                );
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Keine passenden Vokabeln gefunden.</p>`;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                        <span>Wortschatz zu: <strong class="text-slate-800">${activeTitle}</strong></span>
+                        <span>${filtered.length} Begriffe</span>
+                    </div>
+                ` + filtered.map(item => `
+                    <div class="p-3 rounded-xl border ${item.isCustom ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'} hover:border-brand-400 hover:bg-brand-50/30 transition group">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="font-bold text-sm text-navy-900">${item.en}</span>
+                                    ${item.isCustom ? '<span class="text-[10px] font-bold bg-brand-100 text-brand-800 px-1.5 py-0.5 rounded">Arbeitsblatt</span>' : ''}
+                                </div>
+                                <span class="text-xs text-slate-500 block">${item.de}</span>
+                            </div>
+                            <div class="flex items-center space-x-1 shrink-0">
+                                <button onclick="speakText('${escapeQuotes(item.en)}')" title="Englische Aussprache anhören" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 hover:text-brand-600 border border-slate-200 text-xs transition">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                                <button onclick="insertPhrase('${escapeQuotes(item.en)}')" title="In Chat einfügen" class="p-1.5 rounded-lg bg-white hover:bg-brand-600 text-slate-600 hover:text-white border border-slate-200 text-xs transition">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 italic mt-1.5 pt-1.5 border-t border-slate-200/60">
+                            "${item.ex}"
+                        </p>
+                    </div>
+                `).join('');
+            } else {
+                const sourceGroups = currentVocabTab === 'picture' ? PICTURE_PHRASES : DIALOGUE_PHRASES;
+                let html = '';
+
+                sourceGroups.forEach(group => {
+                    const matchingItems = group.items.filter(p =>
+                        p.en.toLowerCase().includes(query) || p.de.toLowerCase().includes(query)
+                    );
+                    if (matchingItems.length > 0) {
+                        html += `
+                            <div class="space-y-2 mb-4">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg">
+                                    ${group.category}
+                                </h4>
+                                <div class="space-y-1.5">
+                                    ${matchingItems.map(p => `
+                                        <div onclick="insertPhrase('${escapeQuotes(p.en.replace(/\.\.\./g, ' '))}')" class="cursor-pointer p-2.5 rounded-xl border border-slate-200 hover:border-brand-500 bg-white hover:bg-brand-50/40 transition flex items-center justify-between gap-2">
+                                            <div>
+                                                <p class="text-xs font-semibold text-slate-900">${p.en}</p>
+                                                <p class="text-[11px] text-slate-500">${p.de}</p>
+                                            </div>
+                                            <div class="flex items-center space-x-1 shrink-0" onclick="event.stopPropagation()">
+                                                <button onclick="speakText('${escapeQuotes(p.en.replace(/\.\.\./g, ''))}')" title="Anhören" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-slate-100 text-xs">
+                                                    <i class="fa-solid fa-volume-high"></i>
+                                                </button>
+                                                <button onclick="insertPhrase('${escapeQuotes(p.en.replace(/\.\.\./g, ' '))}')" title="Einfügen" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-slate-100 text-xs">
+                                                    <i class="fa-solid fa-arrow-turn-down fa-rotate-90"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                container.innerHTML = html || `<p class="text-xs text-slate-400 text-center py-6">Keine passenden Redemittel gefunden.</p>`;
+            }
+        }
+
+        // =========================================================================
+        // 8. SPRACHAUSGABE (TTS) & SPRACHEINGABE (STT) VIA WEB SPEECH API
+        // =========================================================================
+        function toggleAutoTTS() {
+            autoTTS = !autoTTS;
+            const icon = document.getElementById('ttsIcon');
+            const label = document.getElementById('ttsLabel');
+            if (autoTTS) {
+                icon.className = 'fa-solid fa-volume-high text-brand-500';
+                label.textContent = 'Vorlesen: AN';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                label.textContent = 'Vorlesen: AUS';
+                window.speechSynthesis?.cancel();
+            }
+        }
+
+        function speakText(rawText) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Dein Browser unterstützt leider keine Sprachausgabe.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+
+            // Markdown-Sternchen für sauberes Vorlesen entfernen
+            const cleanText = rawText.replace(/\*\*/g, '').replace(/\*/g, '').replace(/#/g, '');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'en-GB'; // Britisches Schulenglisch (NRW-Standard), Fallback en-US
+            utterance.rate = 0.95;
+
+            const voices = window.speechSynthesis.getVoices();
+            const preferredVoice = voices.find(v =>
+                v.lang.includes('en-GB') && (currentExaminer === 'Ms. Miller' ? v.name.includes('Female') || v.name.includes('Kate') || v.name.includes('Serena') : v.name.includes('Male') || v.name.includes('Daniel'))
+            ) || voices.find(v => v.lang.startsWith('en'));
+
+            if (preferredVoice) {
+                utterance.voice = preferredVoice;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return;
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.continuous = true;
+            recognition.interimResults = true;
+
+            let finalTranscript = '';
+
+            recognition.onstart = function() {
+                isRecording = true;
+                finalTranscript = document.getElementById('userInput').value;
+                if (finalTranscript && !finalTranscript.endsWith(' ')) finalTranscript += ' ';
+                document.getElementById('micButton').classList.add('bg-red-600', 'text-white', 'recording-pulse');
+                document.getElementById('micButton').classList.remove('bg-slate-100', 'text-slate-700');
+                document.getElementById('speechStatus').classList.remove('hidden');
+            };
+
+            recognition.onresult = function(event) {
+                let interimTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript + ' ';
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+                document.getElementById('userInput').value = finalTranscript + interimTranscript;
+            };
+
+            recognition.onerror = function() {
+                stopRecordingUI();
+                showToast('Mikrofonzugriff nicht möglich oder unterbrochen.');
+            };
+
+            recognition.onend = function() {
+                stopRecordingUI();
+            };
+        }
+
+        function toggleSpeechRecognition() {
+            if (!recognition) {
+                showToast('Spracheingabe wird von diesem Browser nicht unterstützt (bitte Chrome/Edge nutzen oder tippen).');
+                return;
+            }
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                window.speechSynthesis?.cancel();
+                recognition.start();
+            }
+        }
+
+        function stopRecordingUI() {
+            isRecording = false;
+            const btn = document.getElementById('micButton');
+            btn.classList.remove('bg-red-600', 'text-white', 'recording-pulse');
+            btn.classList.add('bg-slate-100', 'text-slate-700');
+            document.getElementById('speechStatus').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 9. UI-HILFSFUNKTIONEN
+        // =========================================================================
+        function addMessageToUI(sender, text, shouldSpeak = false) {
+            const container = document.getElementById('chatMessages');
+            const wrapper = document.createElement('div');
+            const formattedHTML = formatMarkdownLite(text);
+
+            if (sender === 'user') {
+                wrapper.className = 'flex justify-end';
+                wrapper.innerHTML = `
+                    <div class="max-w-[85%] bg-navy-900 text-white rounded-2xl rounded-tr-xs px-4 py-3 text-sm shadow-xs leading-relaxed">
+                        ${formattedHTML}
+                    </div>
+                `;
+            } else if (sender === 'feedback') {
+                const currentIndex = TOPICS_DATA.findIndex(t => t.id === currentTopic.id);
+                const nextTopicObj = TOPICS_DATA[(currentIndex + 1) % TOPICS_DATA.length];
+                wrapper.className = 'flex justify-start';
+                wrapper.innerHTML = `
+                    <div class="w-full bg-emerald-50 border border-emerald-200 text-slate-800 rounded-2xl p-4 text-sm shadow-xs space-y-3">
+                        <div class="flex items-center justify-between border-b border-emerald-200 pb-2">
+                            <span class="font-bold text-emerald-900 flex items-center space-x-1.5">
+                                <i class="fa-solid fa-award text-emerald-600"></i>
+                                <span>Prüfungs-Feedback • Niveau ${examLevel} (${feedbackLanguage})</span>
+                            </span>
+                            <button onclick="speakText(this.closest('.bg-emerald-50').querySelector('.prose-chat').innerText)" class="text-emerald-700 hover:text-emerald-950 text-xs">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                        <div class="prose-chat leading-relaxed text-slate-800">${formattedHTML}</div>
+                        <div class="pt-2 border-t border-emerald-200/80 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs text-emerald-900 font-medium">Rollenspiel abgeschlossen (${studentTurnCount}/${MAX_STUDENT_TURNS} Antworten):</span>
+                            <div class="flex items-center space-x-2">
+                                <button type="button" onclick="resetChat()" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-rotate-right"></i>
+                                    <span>Neue Runde</span>
+                                </button>
+                                <button type="button" onclick="selectNextTopic()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
+                                    <span>Nächstes Thema: ${nextTopicObj.shortTitle}</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                wrapper.className = 'flex justify-start items-start space-x-2.5';
+                const initials = currentExaminer === 'Ms. Miller' ? 'MM' : 'MT';
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-1">
+                        ${initials}
+                    </div>
+                    <div class="max-w-[85%] bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-xs px-4 py-3 text-sm shadow-xs">
+                        <div class="prose-chat leading-relaxed">${formattedHTML}</div>
+                        <div class="mt-2 pt-1.5 border-t border-slate-100 flex justify-end">
+                            <button onclick="speakText(this.closest('.bg-white').querySelector('.prose-chat').innerText)" title="Antwort vorlesen" class="text-slate-400 hover:text-brand-600 text-xs flex items-center space-x-1 transition">
+                                <i class="fa-solid fa-volume-high"></i>
+                                <span>Anhören</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+
+            if (shouldSpeak && autoTTS) {
+                speakText(text);
+            }
+        }
+
+        function addTypingIndicator() {
+            const container = document.getElementById('chatMessages');
+            const id = 'typing-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-center space-x-2.5';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-xs">
+                    ${currentExaminer === 'Ms. Miller' ? 'MM' : 'MT'}
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center space-x-1.5">
+                    <span class="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></span>
+                    <span class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.15s"></span>
+                    <span class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.3s"></span>
+                </div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function setInputDisabled(disabled) {
+            document.getElementById('userInput').disabled = disabled;
+            document.getElementById('sendButton').disabled = disabled;
+            document.getElementById('btnFeedback').disabled = disabled;
+        }
+
+        function insertPhrase(phrase) {
+            if (currentMode === 'model') {
+                switchMode('part2');
+            }
+            const input = document.getElementById('userInput');
+            const currentVal = input.value;
+            const separator = currentVal && !currentVal.endsWith(' ') ? ' ' : '';
+            input.value = currentVal + separator + phrase;
+            input.focus();
+            showToast('Redemittel eingefügt!');
+        }
+
+        function formatMarkdownLite(text) {
+            let safe = text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            safe = safe.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            return safe.split('\n\n').map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+        }
+
+        function escapeQuotes(str) {
+            return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        function openHelpModal() {
+            document.getElementById('helpModal').classList.remove('hidden');
+        }
+
+        function closeHelpModal() {
+            document.getElementById('helpModal').classList.add('hidden');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // =========================================================================
+        // 10. UPLOAD & KI-AUSWERTUNG EIGENER ARBEITSBLÄTTER
+        // =========================================================================
+        function openWorksheetModal() {
+            document.getElementById('worksheetModal').classList.remove('hidden');
+        }
+
+        function closeWorksheetModal() {
+            document.getElementById('worksheetModal').classList.add('hidden');
+        }
+
+        function setupWorksheetDropzone() {
+            const dropzone = document.getElementById('worksheetDropzone');
+            if (!dropzone) return;
+
+            ['dragenter', 'dragover'].forEach(evtName => {
+                dropzone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropzone.classList.add('border-brand-500', 'bg-brand-50/50');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evtName => {
+                dropzone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropzone.classList.remove('border-brand-500', 'bg-brand-50/50');
+                });
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                const file = e.dataTransfer?.files?.[0];
+                if (file) {
+                    processUploadedWorksheetFile(file);
+                }
+            });
+        }
+
+        function handleWorksheetFileSelect(event) {
+            const file = event.target.files?.[0];
+            if (file) {
+                processUploadedWorksheetFile(file);
+            }
+        }
+
+        async function processUploadedWorksheetFile(file) {
+            const statusBox = document.getElementById('uploadedFileStatus');
+            const nameSpan = document.getElementById('uploadedFileName');
+            const rawTextarea = document.getElementById('worksheetRawText');
+
+            statusBox.classList.remove('hidden');
+            nameSpan.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-blue-600"></i><span>Lese Datei "${file.name}" ein...</span>`;
+            tempWorksheetImageForOCR = null;
+
+            try {
+                const fileNameLower = file.name.toLowerCase();
+
+                if (fileNameLower.endsWith('.pdf')) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    let extractedText = '';
+                    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                        const page = await pdf.getPage(pageNum);
+                        const textContent = await page.getTextContent();
+                        const pageText = textContent.items.map(item => item.str).join(' ');
+                        extractedText += pageText + '\n\n';
+                    }
+                    rawTextarea.value = extractedText.trim();
+                    nameSpan.innerHTML = `<i class="fa-solid fa-file-pdf text-red-600"></i><span>PDF geladen: ${file.name} (${pdf.numPages} Seite(n))</span>`;
+                } else if (fileNameLower.endsWith('.docx')) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const result = await window.mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+                    rawTextarea.value = result.value.trim();
+                    nameSpan.innerHTML = `<i class="fa-solid fa-file-word text-blue-600"></i><span>Word-Dokument geladen: ${file.name}</span>`;
+                } else if (file.type.startsWith('image/')) {
+                    const imgObj = await readFileAsImageObject(file);
+                    tempWorksheetImageForOCR = imgObj;
+                    // Wenn noch kein eigenes Prüfungsbild gewählt wurde, direkt als Vorschau anbieten
+                    if (!tempUploadedImage) {
+                        tempUploadedImage = imgObj;
+                        showCustomImagePreview(imgObj.dataUrl);
+                    }
+                    nameSpan.innerHTML = `<i class="fa-regular fa-image text-emerald-600"></i><span>Arbeitsblatt-Bild geladen: ${file.name} (wird per KI ausgelesen)</span>`;
+                } else {
+                    // .txt, .md etc.
+                    const text = await file.text();
+                    rawTextarea.value = text.trim();
+                    nameSpan.innerHTML = `<i class="fa-solid fa-file-lines text-slate-600"></i><span>Textdatei geladen: ${file.name}</span>`;
+                }
+            } catch (err) {
+                nameSpan.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i><span>Datei konnte nicht automatisch gelesen werden. Bitte Text unten einkopieren.</span>`;
+            }
+        }
+
+        function resetUploadedFileOnly() {
+            document.getElementById('worksheetFileInput').value = '';
+            document.getElementById('uploadedFileStatus').classList.add('hidden');
+            tempWorksheetImageForOCR = null;
+        }
+
+        async function handleCustomImageSelect(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                const rendered = await renderPdfPageToImageObject(file, 1);
+                tempUploadedImage = rendered;
+                showCustomImagePreview(rendered.dataUrl);
+                showToast('PDF-Seite 1 als Prüfungsbild geladen!');
+            } else {
+                const imgObj = await readFileAsImageObject(file);
+                tempUploadedImage = imgObj;
+                showCustomImagePreview(imgObj.dataUrl);
+            }
+        }
+
+        // Direkter "Bild / PDF wechseln"-Workflow direkt auf der Bildkarte
+        function triggerDirectImageUpload() {
+            document.getElementById('directTopicImageInput').click();
+        }
+
+        async function handleDirectTopicImageSelect(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            try {
+                if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                    showToast('Rendere PDF-Seite als Prüfungsbild...');
+                    const rendered = await renderPdfPageToImageObject(file, 1);
+                    topicCustomImages[currentTopic.id] = {
+                        ...rendered,
+                        sourceLabel: rendered.numPages > 1 ? `PDF (Seite 1/${rendered.numPages})` : 'PDF-Bild'
+                    };
+                    updateTopicUI();
+                    resetChat();
+                    showToast(`PDF erfolgreich als Prüfungsbild geladen (${rendered.numPages} Seite(n))!`);
+                } else {
+                    const imgObj = await readFileAsImageObject(file);
+                    topicCustomImages[currentTopic.id] = {
+                        ...imgObj,
+                        sourceLabel: 'Eigenes Bild'
+                    };
+                    updateTopicUI();
+                    resetChat();
+                    showToast('Eigenes Prüfungsbild erfolgreich eingesetzt!');
+                }
+            } catch (err) {
+                showToast('Fehler beim Laden der Bild-/PDF-Datei.');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        async function changeRenderedPdfPage(delta) {
+            const currentObj = topicCustomImages[currentTopic.id];
+            if (!currentObj || !currentObj.pdfDoc) return;
+
+            const nextPage = currentObj.currentPage + delta;
+            if (nextPage < 1 || nextPage > currentObj.numPages) return;
+
+            const renderedPage = await renderExistingPdfDocPage(currentObj.pdfDoc, nextPage);
+            topicCustomImages[currentTopic.id] = {
+                ...currentObj,
+                dataUrl: renderedPage.dataUrl,
+                base64: renderedPage.base64,
+                mimeType: 'image/png',
+                currentPage: nextPage,
+                sourceLabel: `PDF (Seite ${nextPage}/${currentObj.numPages})`
+            };
+            updateTopicUI();
+        }
+
+        function resetTopicCustomImage() {
+            delete topicCustomImages[currentTopic.id];
+            activePdfState = null;
+            updateTopicUI();
+            resetChat();
+            showToast('Standard-Grafik wiederhergestellt.');
+        }
+
+        // Konvertiert eine PDF-Datei mithilfe von PDF.js & HTML5-Canvas in ein hochauflösendes PNG-Bild
+        async function renderPdfPageToImageObject(file, pageNumber = 1) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const rendered = await renderExistingPdfDocPage(pdfDoc, pageNumber);
+            return {
+                ...rendered,
+                pdfDoc: pdfDoc,
+                currentPage: pageNumber,
+                numPages: pdfDoc.numPages
+            };
+        }
+
+        async function renderExistingPdfDocPage(pdfDoc, pageNumber) {
+            const page = await pdfDoc.getPage(pageNumber);
+            const viewport = page.getViewport({ scale: 2.0 }); // Hohe Auflösung für scharfe Texte & Karikaturen
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+            const dataUrl = canvas.toDataURL('image/png');
+            const base64 = dataUrl.split(',')[1];
+            return {
+                dataUrl: dataUrl,
+                mimeType: 'image/png',
+                base64: base64
+            };
+        }
+
+        function showCustomImagePreview(dataUrl) {
+            document.getElementById('customImagePreviewImg').src = dataUrl;
+            document.getElementById('customImagePreviewWrapper').classList.remove('hidden');
+            document.getElementById('btnRemoveCustomImage').classList.remove('hidden');
+        }
+
+        function removeCustomImagePreview() {
+            tempUploadedImage = null;
+            document.getElementById('customImageInput').value = '';
+            document.getElementById('customImagePreviewWrapper').classList.add('hidden');
+            document.getElementById('btnRemoveCustomImage').classList.add('hidden');
+        }
+
+        function readFileAsImageObject(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const dataUrl = reader.result;
+                    const base64 = dataUrl.split(',')[1];
+                    resolve({
+                        dataUrl: dataUrl,
+                        mimeType: file.type || 'image/jpeg',
+                        base64: base64
+                    });
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function processAndApplyWorksheet() {
+            const rawText = document.getElementById('worksheetRawText').value.trim();
+            if (!rawText && !tempUploadedImage && !tempWorksheetImageForOCR) {
+                showToast('Bitte lade zuerst eine Datei hoch oder füge einen Arbeitsblatt-Text ein!');
+                return;
+            }
+
+            const btn = document.getElementById('btnProcessWorksheet');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>KI wertet Arbeitsblatt aus...</span>`;
+
+            try {
+                const analysisPrompt = `Analyze the provided English worksheet material (text and/or image) for a 10th-grade Realschule NRW oral exam ("Take a stand", CEFR level B1).
+Extract and generate a structured JSON object with:
+1. "title": A concise English title for this worksheet topic (max 5 words).
+2. "question": The main controversial discussion question from the worksheet (or formulate a fitting B1 controversial question based on the material).
+3. "extractedContent": A clean summary/extraction of all key texts, tasks, and arguments from the worksheet (including OCR text if an image was uploaded).
+4. "sceneDetails": A helpful 2-3 sentence English description of the uploaded picture (or visual theme of the worksheet) to help the examiner evaluate Part 1.
+5. "vocabulary": An array of 6 to 10 important topic words/phrases from the worksheet, each with "en" (English term), "de" (German translation), and "ex" (a B1 example sentence).
+
+Worksheet raw text input:
+"""
+${rawText.slice(0, 6000)}
+"""`;
+
+                const userParts = [{ text: analysisPrompt }];
+                const imageToAnalyze = tempWorksheetImageForOCR || tempUploadedImage;
+                if (imageToAnalyze) {
+                    userParts.push({
+                        inlineData: {
+                            mimeType: imageToAnalyze.mimeType,
+                            data: imageToAnalyze.base64
+                        }
+                    });
+                }
+
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ role: 'user', parts: userParts }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                title: { type: "STRING" },
+                                question: { type: "STRING" },
+                                extractedContent: { type: "STRING" },
+                                sceneDetails: { type: "STRING" },
+                                vocabulary: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            en: { type: "STRING" },
+                                            de: { type: "STRING" },
+                                            ex: { type: "STRING" }
+                                        },
+                                        required: ["en", "de", "ex"]
+                                    }
+                                }
+                            },
+                            required: ["title", "question", "extractedContent", "sceneDetails", "vocabulary"]
+                        }
+                    }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('API Error');
+                const result = await response.json();
+                const parsed = JSON.parse(result?.candidates?.[0]?.content?.parts?.[0]?.text);
+
+                customWorksheetData = {
+                    title: parsed.title || 'Custom Worksheet',
+                    question: parsed.question || currentTopic.question,
+                    backgroundText: (rawText ? rawText + '\n\n' : '') + (parsed.extractedContent || ''),
+                    sceneDetails: parsed.sceneDetails || 'Custom uploaded material.',
+                    vocabulary: (parsed.vocabulary || []).map(v => ({ ...v, isCustom: true })),
+                    imageDataUrl: tempUploadedImage ? tempUploadedImage.dataUrl : null,
+                    imageMimeType: tempUploadedImage ? tempUploadedImage.mimeType : null,
+                    imageBase64: tempUploadedImage ? tempUploadedImage.base64 : null
+                };
+
+                // Banner einblenden und UI aktualisieren
+                document.getElementById('activeWorksheetTitle').textContent = customWorksheetData.title;
+                document.getElementById('activeWorksheetBanner').classList.remove('hidden');
+
+                updateTopicUI();
+                switchVocabTab('topic');
+                resetChat();
+                if (currentMode === 'model') {
+                    generateDynamicModelDialogue();
+                }
+
+                closeWorksheetModal();
+                showToast(`Arbeitsblatt "${customWorksheetData.title}" erfolgreich übernommen!`);
+            } catch (err) {
+                // Fallback falls API kurzzeitig nicht erreichbar: Text trotzdem direkt übernehmen
+                customWorksheetData = {
+                    title: 'Eigenes Arbeitsblatt',
+                    question: currentTopic.question,
+                    backgroundText: rawText || 'Uploaded visual material.',
+                    sceneDetails: 'Custom uploaded material for oral exam practice.',
+                    vocabulary: [],
+                    imageDataUrl: tempUploadedImage ? tempUploadedImage.dataUrl : null,
+                    imageMimeType: tempUploadedImage ? tempUploadedImage.mimeType : null,
+                    imageBase64: tempUploadedImage ? tempUploadedImage.base64 : null
+                };
+                document.getElementById('activeWorksheetTitle').textContent = customWorksheetData.title;
+                document.getElementById('activeWorksheetBanner').classList.remove('hidden');
+                updateTopicUI();
+                resetChat();
+                closeWorksheetModal();
+                showToast('Material direkt übernommen!');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+
+        function clearCustomWorksheet() {
+            customWorksheetData = null;
+            tempUploadedImage = null;
+            tempWorksheetImageForOCR = null;
+            document.getElementById('worksheetRawText').value = '';
+            resetUploadedFileOnly();
+            removeCustomImagePreview();
+            document.getElementById('activeWorksheetBanner').classList.add('hidden');
+            updateTopicUI();
+            renderVocabContent();
+            resetChat();
+            showToast('Eigenes Arbeitsblatt entfernt – Standardthema aktiv.');
+        }
+    </script>
+</body>
+</html>
