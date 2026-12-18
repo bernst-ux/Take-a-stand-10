@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flussdiagramm-Editor (PAP)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+  header {
+    background: #ffffff;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    z-index: 20;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 16px;
+    color: #0f172a;
+    margin-right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-right: 8px;
+    border-right: 1px solid #e2e8f0;
+  }
+  .group:last-child { border-right: none; padding-right: 0; }
+  button {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #334155;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s ease;
+  }
+  button:hover { background: #f8fafc; border-color: #94a3b8; }
+  button.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+  }
+  button.danger:hover {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fca5a5;
+  }
+  button.primary {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+  button.primary:hover { background: #1e293b; }
+
+  .workspace {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  .canvas-viewport {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+    background-color: #f8fafc;
+  }
+  .canvas-wrapper {
+    width: 3200px;
+    height: 2400px;
+    transform-origin: 0 0;
+    position: relative;
+    background-image:
+      linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+      linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  svg#diagram {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .node-group { cursor: move; }
+  .node-shape {
+    stroke-width: 2;
+    transition: filter 0.1s;
+  }
+  .node-group:hover .node-shape {
+    filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.12));
+  }
+  .node-group.selected .node-shape {
+    stroke: #2563eb !important;
+    stroke-width: 3;
+    filter: drop-shadow(0 0 0 3px rgba(37, 99, 235, 0.25));
+  }
+  .port {
+    fill: #2563eb;
+    stroke: #ffffff;
+    stroke-width: 2;
+    cursor: crosshair;
+    opacity: 0;
+    transition: opacity 0.12s, r 0.12s;
+  }
+  .node-group:hover .port,
+  .connect-mode .port,
+  .node-group.selected .port {
+    opacity: 1;
+  }
+  .port:hover { r: 7; fill: #1d4ed8; }
+
+  .edge-group { cursor: pointer; }
+  .edge-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 16;
+  }
+  .edge-line {
+    fill: none;
+    stroke: #334155;
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+  }
+  .edge-group:hover .edge-line { stroke: #2563eb; stroke-width: 2.8; }
+  .edge-group.selected .edge-line { stroke: #2563eb; stroke-width: 3.2; }
+  .edge-label-bg {
+    fill: #ffffff;
+    stroke: #cbd5e1;
+    stroke-width: 1;
+    rx: 4;
+  }
+  .edge-label-text {
+    font-size: 12px;
+    font-weight: 600;
+    fill: #0f172a;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  aside.inspector {
+    width: 280px;
+    background: #ffffff;
+    border-left: 1px solid #cbd5e1;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    z-index: 15;
+  }
+  aside h2 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 8px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+  }
+  textarea, input[type="text"], select {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #0f172a;
+  }
+  textarea:focus, input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  }
+  .color-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .color-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 2px solid #cbd5e1;
+    cursor: pointer;
+  }
+  .color-swatch.active {
+    border-color: #0f172a;
+    transform: scale(1.1);
+  }
+  .help-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #475569;
+  }
+  .help-box ul { padding-left: 16px; margin-top: 4px; }
+  .help-box li { margin-bottom: 4px; }
+
+  .statusbar {
+    background: #ffffff;
+    border-top: 1px solid #cbd5e1;
+    padding: 5px 16px;
+    font-size: 12px;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">PAP-Editor</div>
+
+  <div class="group">
+    <button onclick="addNode('terminal')" title="Start- oder Endsymbol hinzufügen">⬭ Start / Ende</button>
+    <button onclick="addNode('process')" title="Anweisung / Operation hinzufügen">▭ Anweisung</button>
+    <button onclick="addNode('decision')" title="Verzweigung / Bedingung hinzufügen">◇ Verzweigung</button>
+    <button onclick="addNode('io')" title="Ein- / Ausgabe hinzufügen">▱ Ein-/Ausgabe</button>
+  </div>
+
+  <div class="group">
+    <button id="btn-connect" onclick="toggleConnectMode()" title="Pfeil zwischen zwei Symbolen ziehen">➔ Pfeil ziehen</button>
+    <button class="danger" onclick="deleteSelected()" title="Ausgewähltes Element löschen (Entf)">🗑 Löschen</button>
+  </div>
+
+  <div class="group">
+    <button onclick="changeZoom(-0.15)">−</button>
+    <span id="zoom-label" style="font-size:12px;min-width:42px;text-align:center;">100%</span>
+    <button onclick="changeZoom(0.15)">+</button>
+    <button onclick="resetZoom()">100%</button>
+  </div>
+
+  <div class="group">
+    <button onclick="loadTemplate()">📋 Insertion-Sort-Vorlage</button>
+    <button onclick="clearCanvas()">Neu</button>
+  </div>
+
+  <div class="group">
+    <button class="primary" onclick="exportPNG()">⬇ Als PNG speichern</button>
+    <button onclick="exportSVG()">⬇ SVG</button>
+    <button onclick="saveJSON()">💾 Projekt speichern</button>
+    <button onclick="document.getElementById('file-input').click()">📂 Laden</button>
+    <input type="file" id="file-input" accept=".json" style="display:none" onchange="loadJSON(event)">
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="canvas-viewport" id="viewport">
+    <div class="canvas-wrapper" id="canvas-wrapper">
+      <svg id="diagram" xmlns="http://www.w3.org/2000/svg" width="3200" height="2400">
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#334155" />
+          </marker>
+          <marker id="arrowhead-selected" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb" />
+          </marker>
+        </defs>
+        <g id="edges-layer"></g>
+        <g id="nodes-layer"></g>
+        <path id="temp-arrow" d="" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="5,5" marker-end="url(#arrowhead-selected)" style="display:none;" />
+      </svg>
+    </div>
+  </div>
+
+  <aside class="inspector">
+    <h2>Eigenschaften</h2>
+    <div id="inspector-empty" class="help-box">
+      <strong>Kurzanleitung:</strong>
+      <ul>
+        <li><strong>Symbole einfügen:</strong> Oben auf Start/Ende, Anweisung, Verzweigung oder Ein-/Ausgabe klicken.</li>
+        <li><strong>Verschieben:</strong> Symbol mit der Maus ziehen.</li>
+        <li><strong>Beschriften:</strong> Symbol oder Pfeil doppelklicken oder hier rechts bearbeiten.</li>
+        <li><strong>Pfeil ziehen:</strong> Oben <em>Pfeil ziehen</em> aktivieren oder direkt auf einen blauen Verbindungspunkt am Rand eines Symbols klicken und zum Ziel ziehen.</li>
+        <li><strong>Große Zeichenfläche:</strong> 3200 × 2400 px Arbeitsfläche mit Scrollbalken und Zoom.</li>
+      </ul>
+    </div>
+
+    <div id="inspector-node" style="display:none; flex-direction:column; gap:12px;">
+      <div class="field">
+        <label>Beschriftung (mehrzeilig möglich)</label>
+        <textarea id="node-text" rows="4" oninput="updateSelectedNode()"></textarea>
+      </div>
+      <div class="field">
+        <label>Symboltyp</label>
+        <select id="node-type" onchange="updateSelectedNode()">
+          <option value="terminal">Start / Ende (Oval)</option>
+          <option value="process">Anweisung (Rechteck)</option>
+          <option value="decision">Verzweigung (Raute)</option>
+          <option value="io">Ein- / Ausgabe (Parallelogramm)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Breite × Höhe (px)</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="node-w" onchange="updateSelectedNodeSize()">
+          <input type="text" id="node-h" onchange="updateSelectedNodeSize()">
+        </div>
+      </div>
+      <div class="field">
+        <label>Füllfarbe</label>
+        <div class="color-row" id="color-swatches"></div>
+      </div>
+      <button class="danger" onclick="deleteSelected()">Symbol löschen</button>
+    </div>
+
+    <div id="inspector-edge" style="display:none; flex-direction:column; gap:12px;">
+      <div class="field">
+        <label>Pfeil-Beschriftung (z. B. Ja / Nein)</label>
+        <input type="text" id="edge-label" placeholder="z. B. Ja oder Nein" oninput="updateSelectedEdge()">
+      </div>
+      <div class="field">
+        <label>Linienführung</label>
+        <select id="edge-style" onchange="updateSelectedEdge()">
+          <option value="orthogonal">Rechtwinklig (PAP-Standard)</option>
+          <option value="straight">Direkte Linie</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Seitlicher Versatz (für Rücksprünge)</label>
+        <input type="range" id="edge-offset" min="-350" max="350" step="10" value="0" oninput="updateSelectedEdge()">
+      </div>
+      <button class="danger" onclick="deleteSelected()">Pfeil löschen</button>
+    </div>
+  </aside>
+</div>
+
+<div class="statusbar">
+  <span id="status-text">Bereit. Doppelklick auf ein Element zum schnellen Beschriften.</span>
+  <span>Arbeitsfläche: 3200 × 2400 px</span>
+</div>
+
+<script>
+  const COLORS = [
+    { fill: '#dcfce7', stroke: '#16a34a' }, // Grün
+    { fill: '#dbeafe', stroke: '#2563eb' }, // Blau
+    { fill: '#fef3c7', stroke: '#d97706' }, // Gelb/Amber
+    { fill: '#f3e8ff', stroke: '#9333ea' }, // Lila
+    { fill: '#fee2e2', stroke: '#dc2626' }, // Rot
+    { fill: '#ffffff', stroke: '#334155' }  // Weiß
+  ];
+
+  let nodes = [];
+  let edges = [];
+  let selected = null; // { kind: 'node'|'edge', id: string }
+  let zoom = 1;
+  let connectMode = false;
+  let pendingSource = null; // { nodeId, port }
+  let draggingNode = null;
+  let dragOffset = { x: 0, y: 0 };
+  let tempLineStart = null;
+
+  const svg = document.getElementById('diagram');
+  const nodesLayer = document.getElementById('nodes-layer');
+  const edgesLayer = document.getElementById('edges-layer');
+  const tempArrow = document.getElementById('temp-arrow');
+  const wrapper = document.getElementById('canvas-wrapper');
+  const viewport = document.getElementById('viewport');
+
+  function uid() {
+    return 'id_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function initSwatches() {
+    const container = document.getElementById('color-swatches');
+    COLORS.forEach((c, idx) => {
+      const div = document.createElement('div');
+      div.className = 'color-swatch';
+      div.style.background = c.fill;
+      div.style.borderColor = c.stroke;
+      div.onclick = () => {
+        if (!selected || selected.kind !== 'node') return;
+        const n = nodes.find(x => x.id === selected.id);
+        if (n) {
+          n.fill = c.fill;
+          n.stroke = c.stroke;
+          render();
+          updateInspector();
+        }
+      };
+      container.appendChild(div);
+    });
+  }
+
+  function addNode(type) {
+    const scrollX = viewport.scrollLeft / zoom;
+    const scrollY = viewport.scrollTop / zoom;
+    const defaults = {
+      terminal: { text: 'Start', w: 140, h: 52, fill: '#dcfce7', stroke: '#16a34a' },
+      process:  { text: 'Anweisung', w: 180, h: 64, fill: '#dbeafe', stroke: '#2563eb' },
+      decision: { text: 'Bedingung?', w: 170, h: 90, fill: '#fef3c7', stroke: '#d97706' },
+      io:       { text: 'Ausgabe', w: 180, h: 58, fill: '#f3e8ff', stroke: '#9333ea' }
+    };
+    const d = defaults[type];
+    const node = {
+      id: uid(),
+      type,
+      x: Math.round((scrollX + 260 + (nodes.length % 5) * 30) / 20) * 20,
+      y: Math.round((scrollY + 140 + (nodes.length % 5) * 30) / 20) * 20,
+      w: d.w,
+      h: d.h,
+      text: d.text,
+      fill: d.fill,
+      stroke: d.stroke
+    };
+    nodes.push(node);
+    selectItem('node', node.id);
+    render();
+  }
+
+  function getPorts(n) {
+    return {
+      top:    { x: n.x + n.w / 2, y: n.y },
+      right:  { x: n.x + n.w,     y: n.y + n.h / 2 },
+      bottom: { x: n.x + n.w / 2, y: n.y + n.h },
+      left:   { x: n.x,           y: n.y + n.h / 2 }
+    };
+  }
+
+  function toggleConnectMode(forceState) {
+    connectMode = typeof forceState === 'boolean' ? forceState : !connectMode;
+    pendingSource = null;
+    tempArrow.style.display = 'none';
+    document.getElementById('btn-connect').classList.toggle('active', connectMode);
+    svg.classList.toggle('connect-mode', connectMode);
+    setStatus(connectMode
+      ? 'Pfeil-Modus aktiv: Klicke auf einen Verbindungspunkt am Start-Symbol und ziehe oder klicke auf das Ziel-Symbol.'
+      : 'Bereit.');
+  }
+
+  function setStatus(msg) {
+    document.getElementById('status-text').textContent = msg;
+  }
+
+  function selectItem(kind, id) {
+    selected = id ? { kind, id } : null;
+    updateInspector();
+    render();
+  }
+
+  function updateInspector() {
+    const emptyEl = document.getElementById('inspector-empty');
+    const nodeEl = document.getElementById('inspector-node');
+    const edgeEl = document.getElementById('inspector-edge');
+
+    emptyEl.style.display = 'none';
+    nodeEl.style.display = 'none';
+    edgeEl.style.display = 'none';
+
+    if (!selected) {
+      emptyEl.style.display = 'block';
+      return;
+    }
+
+    if (selected.kind === 'node') {
+      const n = nodes.find(x => x.id === selected.id);
+      if (!n) return;
+      nodeEl.style.display = 'flex';
+      document.getElementById('node-text').value = n.text;
+      document.getElementById('node-type').value = n.type;
+      document.getElementById('node-w').value = n.w;
+      document.getElementById('node-h').value = n.h;
+    } else if (selected.kind === 'edge') {
+      const e = edges.find(x => x.id === selected.id);
+      if (!e) return;
+      edgeEl.style.display = 'flex';
+      document.getElementById('edge-label').value = e.label || '';
+      document.getElementById('edge-style').value = e.style || 'orthogonal';
+      document.getElementById('edge-offset').value = e.offset || 0;
+    }
+  }
+
+  function updateSelectedNode() {
+    if (!selected || selected.kind !== 'node') return;
+    const n = nodes.find(x => x.id === selected.id);
+    if (!n) return;
+    n.text = document.getElementById('node-text').value;
+    n.type = document.getElementById('node-type').value;
+    render();
+  }
+
+  function updateSelectedNodeSize() {
+    if (!selected || selected.kind !== 'node') return;
+    const n = nodes.find(x => x.id === selected.id);
+    if (!n) return;
+    const w = parseInt(document.getElementById('node-w').value, 10);
+    const h = parseInt(document.getElementById('node-h').value, 10);
+    if (w >= 60 && w <= 800) n.w = w;
+    if (h >= 36 && h <= 600) n.h = h;
+    render();
+  }
+
+  function updateSelectedEdge() {
+    if (!selected || selected.kind !== 'edge') return;
+    const e = edges.find(x => x.id === selected.id);
+    if (!e) return;
+    e.label = document.getElementById('edge-label').value;
+    e.style = document.getElementById('edge-style').value;
+    e.offset = parseInt(document.getElementById('edge-offset').value, 10) || 0;
+    render();
+  }
+
+  function deleteSelected() {
+    if (!selected) return;
+    if (selected.kind === 'node') {
+      nodes = nodes.filter(n => n.id !== selected.id);
+      edges = edges.filter(e => e.from !== selected.id && e.to !== selected.id);
+    } else if (selected.kind === 'edge') {
+      edges = edges.filter(e => e.id !== selected.id);
+    }
+    selectItem(null, null);
+  }
+
+  function computeEdgePath(e) {
+    const n1 = nodes.find(n => n.id === e.from);
+    const n2 = nodes.find(n => n.id === e.to);
+    if (!n1 || !n2) return { d: '', labelPos: { x: 0, y: 0 } };
+
+    const p1 = getPorts(n1)[e.fromPort];
+    const p2 = getPorts(n2)[e.toPort];
+    const offset = e.offset || 0;
+
+    if (e.style === 'straight') {
+      return {
+        d: `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`,
+        labelPos: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 }
+      };
+    }
+
+    const pad = 26;
+    const dirVec = {
+      top:    { x: 0, y: -1 },
+      bottom: { x: 0, y: 1 },
+      left:   { x: -1, y: 0 },
+      right:  { x: 1, y: 0 }
+    };
+    const d1 = dirVec[e.fromPort];
+    const d2 = dirVec[e.toPort];
+
+    const s1 = { x: p1.x + d1.x * pad, y: p1.y + d1.y * pad };
+    const e1 = { x: p2.x + d2.x * pad, y: p2.y + d2.y * pad };
+
+    let pts = [p1, s1];
+
+    if (offset !== 0) {
+      // Routing with manual lateral channel (great for loop back-edges!)
+      if (e.fromPort === 'left' || e.fromPort === 'right' || e.toPort === 'left' || e.toPort === 'right') {
+        const channelX = (e.fromPort === 'left' || e.toPort === 'left')
+          ? Math.min(s1.x, e1.x) - Math.abs(offset)
+          : Math.max(s1.x, e1.x) + Math.abs(offset);
+        pts.push({ x: channelX, y: s1.y });
+        pts.push({ x: channelX, y: e1.y });
+      } else {
+        const midY = (s1.y + e1.y) / 2 + offset;
+        pts.push({ x: s1.x, y: midY });
+        pts.push({ x: e1.x, y: midY });
+      }
+    } else {
+      if ((e.fromPort === 'bottom' || e.fromPort === 'top') && (e.toPort === 'top' || e.toPort === 'bottom')) {
+        const midY = (s1.y + e1.y) / 2;
+        pts.push({ x: s1.x, y: midY });
+        pts.push({ x: e1.x, y: midY });
+      } else if ((e.fromPort === 'left' || e.fromPort === 'right') && (e.toPort === 'left' || e.toPort === 'right')) {
+        const midX = (s1.x + e1.x) / 2;
+        pts.push({ x: midX, y: s1.y });
+        pts.push({ x: midX, y: e1.y });
+      } else if (e.fromPort === 'left' || e.fromPort === 'right') {
+        pts.push({ x: e1.x, y: s1.y });
+      } else {
+        pts.push({ x: s1.x, y: e1.y });
+      }
+    }
+
+    pts.push(e1, p2);
+
+    const d = pts.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${Math.round(pt.x)} ${Math.round(pt.y)}`).join(' ');
+    const labelPos = {
+      x: Math.round((p1.x + s1.x) / 2 + (d1.y !== 0 ? 18 : 0)),
+      y: Math.round((p1.y + s1.y) / 2 + (d1.x !== 0 ? -12 : 0))
+    };
+
+    return { d, labelPos };
+  }
+
+  function createSvgEl(tag, attrs = {}) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, v);
+    }
+    return el;
+  }
+
+  function render() {
+    edgesLayer.innerHTML = '';
+    nodesLayer.innerHTML = '';
+
+    // Render edges
+    edges.forEach(e => {
+      const isSel = selected && selected.kind === 'edge' && selected.id === e.id;
+      const g = createSvgEl('g', { class: 'edge-group' + (isSel ? ' selected' : '') });
+      const { d, labelPos } = computeEdgePath(e);
+
+      const hit = createSvgEl('path', { d, class: 'edge-hit' });
+      const path = createSvgEl('path', {
+        d,
+        class: 'edge-line',
+        'marker-end': isSel ? 'url(#arrowhead-selected)' : 'url(#arrowhead)'
+      });
+
+      g.appendChild(hit);
+      g.appendChild(path);
+
+      if (e.label && e.label.trim() !== '') {
+        const w = Math.max(28, e.label.length * 8 + 12);
+        const bg = createSvgEl('rect', {
+          x: labelPos.x - w / 2,
+          y: labelPos.y - 11,
+          width: w,
+          height: 22,
+          class: 'edge-label-bg'
+        });
+        const txt = createSvgEl('text', {
+          x: labelPos.x,
+          y: labelPos.y,
+          class: 'edge-label-text'
+        });
+        txt.textContent = e.label;
+        g.appendChild(bg);
+        g.appendChild(txt);
+      }
+
+      g.addEventListener('mousedown', (ev) => {
+        ev.stopPropagation();
+        selectItem('edge', e.id);
+      });
+      g.addEventListener('dblclick', (ev) => {
+        ev.stopPropagation();
+        const newLabel = prompt('Pfeil-Beschriftung (z. B. Ja oder Nein):', e.label || '');
+        if (newLabel !== null) {
+          e.label = newLabel;
+          render();
+          updateInspector();
+        }
+      });
+
+      edgesLayer.appendChild(g);
+    });
+
+    // Render nodes
+    nodes.forEach(n => {
+      const isSel = selected && selected.kind === 'node' && selected.id === n.id;
+      const g = createSvgEl('g', {
+        class: 'node-group' + (isSel ? ' selected' : ''),
+        transform: `translate(${n.x}, ${n.y})`
+      });
+
+      let shape;
+      if (n.type === 'terminal') {
+        shape = createSvgEl('rect', {
+          x: 0, y: 0, width: n.w, height: n.h,
+          rx: n.h / 2, ry: n.h / 2,
+          fill: n.fill, stroke: n.stroke, class: 'node-shape'
+        });
+      } else if (n.type === 'process') {
+        shape = createSvgEl('rect', {
+          x: 0, y: 0, width: n.w, height: n.h,
+          rx: 4, ry: 4,
+          fill: n.fill, stroke: n.stroke, class: 'node-shape'
+        });
+      } else if (n.type === 'decision') {
+        const pts = `${n.w/2},0 ${n.w},${n.h/2} ${n.w/2},${n.h} 0,${n.h/2}`;
+        shape = createSvgEl('polygon', {
+          points: pts,
+          fill: n.fill, stroke: n.stroke, class: 'node-shape'
+        });
+      } else if (n.type === 'io') {
+        const skew = 18;
+        const pts = `${skew},0 ${n.w},0 ${n.w - skew},${n.h} 0,${n.h}`;
+        shape = createSvgEl('polygon', {
+          points: pts,
+          fill: n.fill, stroke: n.stroke, class: 'node-shape'
+        });
+      }
+      g.appendChild(shape);
+
+      // Multiline text
+      const lines = (n.text || '').split('\n');
+      const lineHeight = 17;
+      const startY = n.h / 2 - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((line, i) => {
+        const t = createSvgEl('text', {
+          x: n.w / 2,
+          y: startY + i * lineHeight,
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central',
+          'font-size': '13',
+          'font-weight': '600',
+          fill: '#0f172a',
+          style: 'pointer-events:none;'
+        });
+        t.textContent = line;
+        g.appendChild(t);
+      });
+
+      // Connection ports
+      const localPorts = {
+        top:    { x: n.w / 2, y: 0 },
+        right:  { x: n.w,     y: n.h / 2 },
+        bottom: { x: n.w / 2, y: n.h },
+        left:   { x: 0,       y: n.h / 2 }
+      };
+      for (const [portName, pt] of Object.entries(localPorts)) {
+        const c = createSvgEl('circle', {
+          cx: pt.x, cy: pt.y, r: 5, class: 'port',
+          'data-node': n.id, 'data-port': portName
+        });
+        c.addEventListener('mousedown', (ev) => {
+          ev.stopPropagation();
+          startConnection(n.id, portName);
+        });
+        c.addEventListener('mouseup', (ev) => {
+          ev.stopPropagation();
+          finishConnection(n.id, portName);
+        });
+        g.appendChild(c);
+      }
+
+      g.addEventListener('mousedown', (ev) => {
+        ev.stopPropagation();
+        if (connectMode) {
+          // Allow clicking node center to auto-pick best port
+          const bestPort = pendingSource ? 'top' : 'bottom';
+          if (!pendingSource) {
+            startConnection(n.id, bestPort);
+          } else {
+            finishConnection(n.id, bestPort);
+          }
+          return;
+        }
+        selectItem('node', n.id);
+        const pt = getSvgPoint(ev);
+        draggingNode = n;
+        dragOffset = { x: pt.x - n.x, y: pt.y - n.y };
+      });
+
+      g.addEventListener('dblclick', (ev) => {
+        ev.stopPropagation();
+        const newTxt = prompt('Symbol beschriften (für Zeilenumbruch \n eingeben):', n.text.replace(/\n/g, '\\n'));
+        if (newTxt !== null) {
+          n.text = newTxt.replace(/\\n/g, '\n');
+          render();
+          updateInspector();
+        }
+      });
+
+      nodesLayer.appendChild(g);
+    });
+  }
+
+  function getSvgPoint(ev) {
+    const rect = svg.getBoundingClientRect();
+    return {
+      x: (ev.clientX - rect.left) / zoom,
+      y: (ev.clientY - rect.top) / zoom
+    };
+  }
+
+  function startConnection(nodeId, port) {
+    pendingSource = { nodeId, port };
+    const n = nodes.find(x => x.id === nodeId);
+    const p = getPorts(n)[port];
+    tempLineStart = p;
+    tempArrow.setAttribute('d', `M ${p.x} ${p.y} L ${p.x} ${p.y}`);
+    tempArrow.style.display = 'block';
+    setStatus('Ziehe oder klicke jetzt auf einen Verbindungspunkt am Ziel-Symbol...');
+  }
+
+  function finishConnection(targetNodeId, targetPort) {
+    if (!pendingSource) return;
+    if (pendingSource.nodeId !== targetNodeId) {
+      const edge = {
+        id: uid(),
+        from: pendingSource.nodeId,
+        fromPort: pendingSource.port,
+        to: targetNodeId,
+        toPort: targetPort,
+        label: '',
+        style: 'orthogonal',
+        offset: 0
+      };
+      edges.push(edge);
+      selectItem('edge', edge.id);
+    }
+    pendingSource = null;
+    tempArrow.style.display = 'none';
+    if (connectMode) toggleConnectMode(false);
+    render();
+  }
+
+  window.addEventListener('mousemove', (ev) => {
+    if (draggingNode) {
+      const pt = getSvgPoint(ev);
+      draggingNode.x = Math.max(0, Math.round((pt.x - dragOffset.x) / 10) * 10);
+      draggingNode.y = Math.max(0, Math.round((pt.y - dragOffset.y) / 10) * 10);
+      render();
+    } else if (pendingSource && tempLineStart) {
+      const pt = getSvgPoint(ev);
+      tempArrow.setAttribute('d', `M ${tempLineStart.x} ${tempLineStart.y} L ${pt.x} ${pt.y}`);
+    }
+  });
+
+  window.addEventListener('mouseup', () => {
+    draggingNode = null;
+    if (pendingSource && !connectMode) {
+      pendingSource = null;
+      tempArrow.style.display = 'none';
+      setStatus('Bereit.');
+    }
+  });
+
+  svg.addEventListener('mousedown', () => {
+    if (pendingSource) {
+      pendingSource = null;
+      tempArrow.style.display = 'none';
+    }
+    selectItem(null, null);
+  });
+
+  window.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Delete' || ev.key === 'Backspace') {
+      const tag = document.activeElement.tagName.toLowerCase();
+      if (tag !== 'input' && tag !== 'textarea') {
+        deleteSelected();
+      }
+    } else if (ev.key === 'Escape') {
+      toggleConnectMode(false);
+      selectItem(null, null);
+    }
+  });
+
+  function changeZoom(delta) {
+    zoom = Math.min(2.0, Math.max(0.4, Math.round((zoom + delta) * 100) / 100));
+    wrapper.style.transform = `scale(${zoom})`;
+    document.getElementById('zoom-label').textContent = Math.round(zoom * 100) + '%';
+  }
+
+  function resetZoom() {
+    zoom = 1;
+    wrapper.style.transform = 'scale(1)';
+    document.getElementById('zoom-label').textContent = '100%';
+  }
+
+  function clearCanvas() {
+    if (nodes.length > 0 && !confirm('Möchtest du wirklich die gesamte Zeichenfläche leeren?')) return;
+    nodes = [];
+    edges = [];
+    selectItem(null, null);
+    render();
+  }
+
+  function loadTemplate() {
+    nodes = [
+      { id: 'n1', type: 'terminal', x: 420, y: 40,  w: 140, h: 50, text: 'Start', fill: '#dcfce7', stroke: '#16a34a' },
+      { id: 'n2', type: 'process',  x: 340, y: 130, w: 300, h: 64, text: 'L = [23, 7, 45, 19, 2, 17, 11, 4]\nd = 0', fill: '#dbeafe', stroke: '#2563eb' },
+      { id: 'n3', type: 'decision', x: 405, y: 240, w: 170, h: 90, text: 'd < 7 ?', fill: '#fef3c7', stroke: '#d97706' },
+      { id: 'n4', type: 'io',       x: 680, y: 256, w: 180, h: 58, text: 'print(L)', fill: '#f3e8ff', stroke: '#9333ea' },
+      { id: 'n5', type: 'terminal', x: 700, y: 360, w: 140, h: 50, text: 'Ende', fill: '#fee2e2', stroke: '#dc2626' },
+      { id: 'n6', type: 'process',  x: 410, y: 380, w: 160, h: 56, text: 'p = d + 1', fill: '#dbeafe', stroke: '#2563eb' },
+      { id: 'n7', type: 'decision', x: 405, y: 480, w: 170, h: 90, text: 'p > 0 ?', fill: '#fef3c7', stroke: '#d97706' },
+      { id: 'n8', type: 'process',  x: 680, y: 497, w: 160, h: 56, text: 'd = d + 1', fill: '#dbeafe', stroke: '#2563eb' },
+      { id: 'n9', type: 'decision', x: 390, y: 620, w: 200, h: 96, text: 'L[p] < L[p-1] ?', fill: '#fef3c7', stroke: '#d97706' },
+      { id: 'n10', type: 'process', x: 160, y: 640, w: 140, h: 56, text: 'p = 0', fill: '#dbeafe', stroke: '#2563eb' },
+      { id: 'n11', type: 'process', x: 375, y: 765, w: 230, h: 105, text: 'hilf = L[p]\nL[p] = L[p-1]\nL[p-1] = hilf\np = p - 1\nprint(L)', fill: '#dbeafe', stroke: '#2563eb' }
+    ];
+    edges = [
+      { id: 'e1',  from: 'n1', fromPort: 'bottom', to: 'n2', toPort: 'top',    label: '',     style: 'orthogonal', offset: 0 },
+      { id: 'e2',  from: 'n2', fromPort: 'bottom', to: 'n3', toPort: 'top',    label: '',     style: 'orthogonal', offset: 0 },
+      { id: 'e3',  from: 'n3', fromPort: 'right',  to: 'n4', toPort: 'left',   label: 'Nein', style: 'orthogonal', offset: 0 },
+      { id: 'e4',  from: 'n4', fromPort: 'bottom', to: 'n5', toPort: 'top',    label: '',     style: 'orthogonal', offset: 0 },
+      { id: 'e5',  from: 'n3', fromPort: 'bottom', to: 'n6', toPort: 'top',    label: 'Ja',   style: 'orthogonal', offset: 0 },
+      { id: 'e6',  from: 'n6', fromPort: 'bottom', to: 'n7', toPort: 'top',    label: '',     style: 'orthogonal', offset: 0 },
+      { id: 'e7',  from: 'n7', fromPort: 'right',  to: 'n8', toPort: 'left',   label: 'Nein', style: 'orthogonal', offset: 0 },
+      { id: 'e8',  from: 'n8', fromPort: 'right',  to: 'n3', toPort: 'top',    label: '',     style: 'orthogonal', offset: 80 },
+      { id: 'e9',  from: 'n7', fromPort: 'bottom', to: 'n9', toPort: 'top',    label: 'Ja',   style: 'orthogonal', offset: 0 },
+      { id: 'e10', from: 'n9', fromPort: 'left',   to: 'n10', toPort: 'right', label: 'Nein', style: 'orthogonal', offset: 0 },
+      { id: 'e11', from: 'n9', fromPort: 'bottom', to: 'n11', toPort: 'top',   label: 'Ja',   style: 'orthogonal', offset: 0 },
+      { id: 'e12', from: 'n10', fromPort: 'left',  to: 'n7', toPort: 'top',    label: '',     style: 'orthogonal', offset: -60 },
+      { id: 'e13', from: 'n11', fromPort: 'left',  to: 'n7', toPort: 'top',    label: '',     style: 'orthogonal', offset: -250 }
+    ];
+    selectItem(null, null);
+    render();
+  }
+
+  function saveJSON() {
+    const data = JSON.stringify({ nodes, edges }, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'flussdiagramm.json';
+    a.click();
+  }
+
+  function loadJSON(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
+          nodes = parsed.nodes;
+          edges = parsed.edges;
+          selectItem(null, null);
+          render();
+        }
+      } catch (err) {
+        alert('Datei konnte nicht gelesen werden.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function getCleanSvgString() {
+    const clone = svg.cloneNode(true);
+    // Remove ports and temp arrow
+    clone.querySelectorAll('.port, #temp-arrow, .edge-hit').forEach(el => el.remove());
+    // Inline essential styles for standalone export
+    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    style.textContent = `
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+      .node-shape { stroke-width: 2; }
+      .edge-line { fill: none; stroke: #334155; stroke-width: 2.2; stroke-linejoin: round; }
+      .edge-label-bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; rx: 4; }
+      .edge-label-text { font-size: 12px; font-weight: 600; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    `;
+    clone.insertBefore(style, clone.firstChild);
+
+    // Crop bounding box around content
+    let minX = Infinity, minY = Infinity, maxX = 0, maxY = 0;
+    nodes.forEach(n => {
+      minX = Math.min(minX, n.x - 100);
+      minY = Math.min(minY, n.y - 60);
+      maxX = Math.max(maxX, n.x + n.w + 140);
+      maxY = Math.max(maxY, n.y + n.h + 80);
+    });
+    if (!isFinite(minX)) { minX = 0; minY = 0; maxX = 1200; maxY = 800; }
+    minX = Math.max(0, minX);
+    minY = Math.max(0, minY);
+    const w = maxX - minX;
+    const h = maxY - minY;
+    clone.setAttribute('viewBox', `${minX} ${minY} ${w} ${h}`);
+    clone.setAttribute('width', w);
+    clone.setAttribute('height', h);
+
+    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bg.setAttribute('x', minX);
+    bg.setAttribute('y', minY);
+    bg.setAttribute('width', w);
+    bg.setAttribute('height', h);
+    bg.setAttribute('fill', '#ffffff');
+    clone.insertBefore(bg, clone.firstChild);
+
+    return { xml: new XMLSerializer().serializeToString(clone), w, h };
+  }
+
+  function exportSVG() {
+    const { xml } = getCleanSvgString();
+    const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'flussdiagramm.svg';
+    a.click();
+  }
+
+  function exportPNG() {
+    const { xml, w, h } = getCleanSvgString();
+    const img = new Image();
+    const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    img.onload = () => {
+      const scale = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = w * scale;
+      canvas.height = h * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'flussdiagramm.png';
+      a.click();
+    };
+    img.src = url;
+  }
+
+  initSwatches();
+  loadTemplate();
+</script>
+</body>
+</html>
